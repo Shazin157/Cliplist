@@ -230,10 +230,11 @@ def test_security_auth_ssrf_and_sync(tmp_path: Path, monkeypatch):
         ),
         TestClient(main_mod.app) as client,
     ):
-        # Unauthenticated /health hides counts & returns auth_required=True
+        # Unauthenticated /health hides counts & returns auth_required=True, authenticated=False
         h_anon = client.get("/health")
         assert h_anon.status_code == 200
         assert h_anon.json()["auth_required"] is True
+        assert h_anon.json()["authenticated"] is False
         assert h_anon.json()["total_sources"] == 0
 
         # Protected endpoints reject missing/wrong key
@@ -241,6 +242,9 @@ def test_security_auth_ssrf_and_sync(tmp_path: Path, monkeypatch):
         assert client.get("/sources", headers={"X-API-Key": "wrong"}).status_code == 401
 
         headers = {"X-API-Key": "super-secret-token-123"}
+        h_auth = client.get("/health", headers=headers)
+        assert h_auth.status_code == 200
+        assert h_auth.json()["authenticated"] is True
         assert client.get("/sources", headers=headers).status_code == 200
 
         # SSRF guard blocks localhost & metadata IP

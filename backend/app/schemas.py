@@ -130,6 +130,7 @@ class ShareResponse(BaseModel):
 class HealthOut(BaseModel):
     status: str
     auth_required: bool = False
+    authenticated: bool = True
     cloud_mode: bool = False
     active_ai_mode: str = "hybrid"
     gemini_configured: bool = False

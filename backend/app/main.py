@@ -64,6 +64,7 @@ async def health(
         return HealthOut(
             status="ok",
             auth_required=True,
+            authenticated=False,
             cloud_mode=settings.cloud_mode,
         )
 
@@ -72,6 +73,7 @@ async def health(
     return HealthOut(
         status="ok",
         auth_required=auth_required,
+        authenticated=True,
         cloud_mode=settings.cloud_mode,
         active_ai_mode=settings.ai_mode,
         gemini_configured=bool(settings.gemini_api_key.strip()),
