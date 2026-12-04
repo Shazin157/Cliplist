@@ -171,7 +171,7 @@ function renderPhone() {
           <div style="width:52px;height:52px;border-radius:10px;background:${c.grad};flex-shrink:0;"></div>
           <div>
             <div style="font-family:'Newsreader',Georgia,serif;font-weight:700;font-size:0.95rem;line-height:1.15;">${c.title}</div>
-            <div style="margin-top:4px;display:flex;gap:5px;font-size:0.65rem;">
+            <div style="margin-top:4px;display:flex;gap:5px;font-size:0.65rem;flex-wrap:wrap;">
               <span style="background:#eff3f9;color:var(--muted);padding:2px 6px;border-radius:99px;">${c.creator}</span>
               <span style="background:var(--offline-bg);color:var(--offline-text);padding:2px 6px;border-radius:99px;font-weight:700;">Offline ✓</span>
             </div>
@@ -217,6 +217,58 @@ tabs.forEach((tab) => {
   tab.addEventListener("click", () => setActiveTab(tab.dataset.view));
 });
 
+// Mobile Drawer Menu
+const menuBtn = document.getElementById("menu-toggle");
+const drawer = document.getElementById("mobile-drawer");
+if (menuBtn && drawer) {
+  menuBtn.addEventListener("click", () => {
+    const expanded = menuBtn.getAttribute("aria-expanded") === "true";
+    menuBtn.setAttribute("aria-expanded", String(!expanded));
+    drawer.hidden = expanded;
+  });
+  drawer.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      menuBtn.setAttribute("aria-expanded", "false");
+      drawer.hidden = true;
+    });
+  });
+}
+
+// Scroll Reveal Animations
+const revealEls = document.querySelectorAll(".reveal");
+if ("IntersectionObserver" in window) {
+  const obs = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          obs.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12 },
+  );
+  revealEls.forEach((el) => obs.observe(el));
+} else {
+  revealEls.forEach((el) => el.classList.add("is-visible"));
+}
+
+// Dynamic Sticky Bottom CTA on Mobile
+const heroCta = document.getElementById("hero-cta-anchor");
+const stickyCta = document.getElementById("mobile-sticky-cta");
+if (heroCta && stickyCta && "IntersectionObserver" in window) {
+  const ctaObs = new IntersectionObserver(
+    ([entry]) => {
+      const show = !entry.isIntersecting && window.scrollY > 120;
+      stickyCta.classList.toggle("visible", show);
+      stickyCta.setAttribute("aria-hidden", String(!show));
+    },
+    { threshold: 0 },
+  );
+  ctaObs.observe(heroCta);
+}
+
+// Copy Setup Commands
 document.querySelectorAll(".copy-btn").forEach((btn) => {
   btn.addEventListener("click", async () => {
     const target = document.getElementById(btn.dataset.copyTarget);
