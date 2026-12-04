@@ -3,80 +3,34 @@ const CLIPS = [
     id: "devops",
     folder: "How-To",
     platform: "IG REEL",
-    creator: "@techbabecodes",
-    title: "DevOps Cheat Sheet & Essential Tools",
-    summary: "Complete beginner roadmap covering Git commands, Linux basics, AWS services, Docker, Kubernetes, and CI/CD pipelines.",
-    grad: "linear-gradient(135deg, #1E293B, #2563EB)",
-    links: [
-      { label: "Roadmap.sh DevOps", url: "https://roadmap.sh/devops" },
-    ],
-    group: "Master Git",
+    title: "DevOps Cheat Sheet",
+    summary: "Complete roadmap covering Git, Linux, AWS, Docker & CI/CD.",
+    grad: "linear-gradient(135deg, #0F172A, #334155)",
+    links: [{ label: "roadmap.sh/devops", url: "https://roadmap.sh/devops" }],
     items: [
-      { title: "git init", details: "Initialize a new local repository" },
-      { title: "git clone", details: "Copy an existing remote repository" },
-      { title: "git rebase", details: "Reapply commits cleanly on another branch" },
+      { title: "git init", details: "Initialize local repo" },
+      { title: "git clone", details: "Copy remote repo" },
+      { title: "Amazon EC2", details: "Virtual cloud servers" },
     ],
-    meta: "98 key points",
-  },
-  {
-    id: "swe",
-    folder: "Tools & AI",
-    platform: "YOUTUBE",
-    creator: "TechWithTim",
-    title: "Software Engineer Roadmap 2026",
-    summary: "Step-by-step guide covering one core language, CS fundamentals, Git & SQL, backend APIs, and shipping portfolio projects.",
-    grad: "linear-gradient(135deg, #1D4ED8, #0EA5E9)",
-    links: [
-      { label: "roadmap.sh", url: "https://roadmap.sh" },
-      { label: "neetcode.io", url: "https://neetcode.io" },
-    ],
-    group: "Core Milestones",
-    items: [
-      { title: "Pick One Core Language", details: "Master Python, TypeScript, or Go deeply" },
-      { title: "Learn Git & SQL Early", details: "Essential daily engineering workflow skills" },
-    ],
-    meta: "7 key points",
+    meta: "98 points",
   },
   {
     id: "tokyo",
     folder: "Travel",
     platform: "YT SHORT",
-    creator: "Nomad Eats",
-    title: "5 Hidden Tokyo Ramen & Coffee Spots",
-    summary: "Local favorite ramen shops and specialty pour-over bars around Shinjuku, Ebisu, and Shimokitazawa.",
-    grad: "linear-gradient(135deg, #C2410C, #F59E0B)",
-    links: [{ label: "Saved Google Maps", url: "https://maps.google.com" }],
-    group: "Shinjuku & Shibuya",
+    title: "Tokyo Ramen Spots",
+    summary: "Top local ramen and coffee bars around Shinjuku.",
+    grad: "linear-gradient(135deg, #9A3412, #E14D43)",
+    links: [{ label: "Google Maps List", url: "https://maps.google.com" }],
     items: [
-      { title: "Fuunji Ramen", details: "Rich chicken-seafood tsukemen" },
-      { title: "Afuri Ebisu", details: "Light yuzu shio ramen" },
+      { title: "Fuunji Ramen", details: "Shinjuku tsukemen" },
+      { title: "Afuri Ebisu", details: "Yuzu shio ramen" },
     ],
-    meta: "5 key points",
-  },
-  {
-    id: "ai",
-    folder: "Tools & AI",
-    platform: "CAROUSEL",
-    creator: "@devstack",
-    title: "Free Local AI & OCR Stack",
-    summary: "Open-source tools extracted across carousel slides for offline transcription and vision scanning.",
-    grad: "linear-gradient(135deg, #6D28D9, #E14D43)",
-    links: [{ label: "ollama.com", url: "https://ollama.com" }],
-    group: "Tools Mentioned",
-    items: [
-      { title: "Ollama", details: "Run local LLMs for free" },
-      { title: "Faster-Whisper", details: "Fast offline speech transcription" },
-    ],
-    meta: "4 key points",
+    meta: "5 points",
   },
 ];
 
-const FOLDERS = [
-  { key: "All", icon: "🗂️", label: "All Clips" },
-  { key: "How-To", icon: "⚡", label: "How-To" },
-  { key: "Tools & AI", icon: "💻", label: "Tools & AI" },
-  { key: "Travel", icon: "🍜", label: "Travel" },
-];
+const FOLDERS = ["All", "How-To", "Travel"];
 
 let activeView = "home";
 let activeFolder = "All";
@@ -92,102 +46,64 @@ function renderPhone() {
   if (activeView === "home") {
     const modeStyle = {
       Laptop: { icon: "💻", bg: "#FEECEB", color: "#E14D43" },
-      Cloud: { icon: "☁", bg: "#DBEAFE", color: "#2563EB" },
+      Cloud: { icon: "☁", bg: "#E2E8F0", color: "#0F172A" },
       Auto: { icon: "✦", bg: "#DCFCE7", color: "#15803D" },
     }[activeMode];
 
     const visible = activeFolder === "All" ? CLIPS : CLIPS.filter((c) => c.folder === activeFolder);
 
-    const foldersHtml = FOLDERS.map((f) => {
-      const count = f.key === "All" ? CLIPS.length : CLIPS.filter((c) => c.folder === f.key).length;
-      return `
-        <button class="m-folder ${activeFolder === f.key ? "active" : ""}" onclick="selectDemoFolder('${f.key}')">
-          <div>${f.icon}</div>
-          <div class="m-folder-name">${f.label}</div>
-          <div class="m-folder-count">${count} clips</div>
-        </button>
-      `;
-    }).join("");
-
-    const gridHtml = visible.map((c) => `
-      <button class="m-card" onclick="openDemoClip('${c.id}')">
-        <div class="m-card-thumb" style="background:${c.grad};">
-          <span class="m-plat-badge">${c.platform}</span>
-          <span class="m-off-badge">Offline ✓</span>
-        </div>
-        <div class="m-card-body">
-          <div class="m-card-title">${c.title}</div>
-          <div class="m-card-meta">${c.meta}</div>
-        </div>
-      </button>
-    `).join("");
-
     screenEl.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:10px;">
         <div class="m-header">
-          <div>
-            <div class="m-title">My ClipList</div>
-            <div class="m-sub">${CLIPS.length} saved • Synced</div>
-          </div>
-          <div class="m-actions">
-            <button class="m-mode-pill" style="background:${modeStyle.bg};color:${modeStyle.color};" onclick="cycleDemoMode()">
-              <span>${modeStyle.icon}</span><span>${activeMode}</span>
-            </button>
-            <span class="m-icon-btn">⚙</span>
-          </div>
+          <div class="m-title">My ClipList</div>
+          <button class="m-mode-pill" style="background:${modeStyle.bg};color:${modeStyle.color};" onclick="cycleDemoMode()">
+            ${modeStyle.icon} ${activeMode}
+          </button>
         </div>
-        <div class="m-search">🔍 Search folders, points &amp; links...</div>
-        <div class="m-folders">${foldersHtml}</div>
-        <div class="m-grid">${gridHtml}</div>
+        <div class="m-folders">
+          ${FOLDERS.map((f) => `<button class="m-folder ${activeFolder === f ? "active" : ""}" onclick="selectDemoFolder('${f}')">${f}</button>`).join("")}
+        </div>
+        <div class="m-grid">
+          ${visible.map((c) => `
+            <button class="m-card" onclick="openDemoClip('${c.id}')">
+              <div class="m-thumb" style="background:${c.grad};">
+                <span class="m-badge">${c.platform}</span>
+              </div>
+              <div class="m-card-body">
+                <div class="m-card-title">${c.title}</div>
+                <div class="m-card-sub">${c.meta} • Offline</div>
+              </div>
+            </button>
+          `).join("")}
+        </div>
       </div>
-      <div class="m-fab-row"><span class="m-fab">+ Save Link</span></div>
+      <div class="m-fab-row"><span class="m-fab">+ Save</span></div>
     `;
   } else {
     const c = CLIPS.find((x) => x.id === activeClipId) || CLIPS[0];
-    const linksHtml = c.links.map((l) => `
-      <a class="d-link" href="${l.url}" target="_blank" rel="noopener">
-        <div><strong>${l.label}</strong><small>${l.url}</small></div>
-        <span style="color:var(--cobalt);font-weight:700;">↗</span>
-      </a>
-    `).join("");
-
-    const ptsHtml = c.items.map((item, idx) => `
-      <div class="d-pt-row">
-        <span class="d-num">${String(idx + 1).padStart(2, "0")}</span>
-        <div>
-          <div style="font-weight:700;">${item.title}</div>
-          <div style="color:var(--muted);font-size:0.7rem;">${item.details}</div>
-        </div>
-      </div>
-    `).join("");
-
     screenEl.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        <div class="d-topbar">
-          <span class="d-back" onclick="backToDemoHome()">← ${c.folder}</span>
-          <span style="color:var(--muted);">↗  📋  ↻</span>
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <div style="display:flex;justify-content:space-between;font-size:0.75rem;">
+          <span style="color:var(--coral);font-weight:700;cursor:pointer;" onclick="backToDemoHome()">← Back</span>
+          <span style="color:var(--green);font-weight:700;">Offline ✓</span>
         </div>
-        <div class="d-box" style="display:flex;gap:10px;align-items:center;">
-          <div style="width:52px;height:52px;border-radius:10px;background:${c.grad};flex-shrink:0;"></div>
-          <div>
-            <div style="font-family:'Newsreader',Georgia,serif;font-weight:700;font-size:0.95rem;line-height:1.15;">${c.title}</div>
-            <div style="margin-top:4px;display:flex;gap:5px;font-size:0.65rem;flex-wrap:wrap;">
-              <span style="background:#eff3f9;color:var(--muted);padding:2px 6px;border-radius:99px;">${c.creator}</span>
-              <span style="background:var(--offline-bg);color:var(--offline-text);padding:2px 6px;border-radius:99px;font-weight:700;">Offline ✓</span>
+        <div style="font-family:'Newsreader',Georgia,serif;font-weight:800;font-size:1rem;">${c.title}</div>
+        <div class="d-card d-summary">
+          <div class="d-label">Summary</div>
+          <div>${c.summary}</div>
+        </div>
+        <div class="d-card">
+          <div class="d-label">Links</div>
+          ${c.links.map((l) => `<div style="font-weight:600;">↗ ${l.label}</div>`).join("")}
+        </div>
+        <div class="d-card">
+          <div class="d-label">Key Points</div>
+          ${c.items.map((it, i) => `
+            <div class="d-pt">
+              <span class="d-num">0${i + 1}</span>
+              <div><strong>${it.title}</strong> — <span style="color:var(--muted);">${it.details}</span></div>
             </div>
-          </div>
-        </div>
-        <div class="d-box d-summary">
-          <div class="d-label" style="color:var(--coral);">Summary</div>
-          <div style="font-size:0.76rem;">${c.summary}</div>
-        </div>
-        <div class="d-box" style="display:flex;flex-direction:column;gap:6px;">
-          <div class="d-label" style="color:var(--cobalt);">Links &amp; Websites (${c.links.length})</div>
-          ${linksHtml}
-        </div>
-        <div class="d-box">
-          <div class="d-label" style="color:var(--cobalt);">${c.group} (${c.items.length})</div>
-          ${ptsHtml}
+          `).join("")}
         </div>
       </div>
     `;
@@ -199,7 +115,7 @@ function setActiveTab(view) {
   tabs.forEach((t) => {
     const active = t.dataset.view === view;
     t.classList.toggle("active", active);
-    t.setAttribute("aria-selected", active ? "true" : "false");
+    t.setAttribute("aria-selected", String(active));
   });
   renderPhone();
 }
@@ -215,6 +131,23 @@ window.cycleDemoMode = () => {
 
 tabs.forEach((tab) => {
   tab.addEventListener("click", () => setActiveTab(tab.dataset.view));
+});
+
+// Interactive Routing Diagram Switcher
+const routePills = document.querySelectorAll(".route-pill");
+const routeCards = document.querySelectorAll(".route-card");
+routePills.forEach((pill) => {
+  pill.addEventListener("click", () => {
+    const target = pill.dataset.route;
+    routePills.forEach((p) => {
+      const active = p.dataset.route === target;
+      p.classList.toggle("active", active);
+      p.setAttribute("aria-selected", String(active));
+    });
+    routeCards.forEach((c) => {
+      c.classList.toggle("active", c.dataset.branch === target);
+    });
+  });
 });
 
 // Mobile Drawer Menu
@@ -234,7 +167,7 @@ if (menuBtn && drawer) {
   });
 }
 
-// Scroll Reveal Animations
+// Scroll Reveal
 const revealEls = document.querySelectorAll(".reveal");
 if ("IntersectionObserver" in window) {
   const obs = new IntersectionObserver(
@@ -246,14 +179,14 @@ if ("IntersectionObserver" in window) {
         }
       });
     },
-    { threshold: 0.12 },
+    { threshold: 0.1 },
   );
   revealEls.forEach((el) => obs.observe(el));
 } else {
   revealEls.forEach((el) => el.classList.add("is-visible"));
 }
 
-// Dynamic Sticky Bottom CTA on Mobile
+// Sticky Mobile CTA
 const heroCta = document.getElementById("hero-cta-anchor");
 const stickyCta = document.getElementById("mobile-sticky-cta");
 if (heroCta && stickyCta && "IntersectionObserver" in window) {
@@ -267,21 +200,5 @@ if (heroCta && stickyCta && "IntersectionObserver" in window) {
   );
   ctaObs.observe(heroCta);
 }
-
-// Copy Setup Commands
-document.querySelectorAll(".copy-btn").forEach((btn) => {
-  btn.addEventListener("click", async () => {
-    const target = document.getElementById(btn.dataset.copyTarget);
-    if (!target) return;
-    try {
-      await navigator.clipboard.writeText(target.textContent.trim());
-      const prev = btn.textContent;
-      btn.textContent = "Copied!";
-      setTimeout(() => (btn.textContent = prev), 1400);
-    } catch {
-      btn.textContent = "Copy failed";
-    }
-  });
-});
 
 renderPhone();
