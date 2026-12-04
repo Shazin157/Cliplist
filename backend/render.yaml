@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: cliplist-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: CLOUD_MODE
+        value: "true"
+      - key: AI_MODE
+        value: "gemini"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: API_TOKEN
+        generateValue: true
+      - key: ALLOWED_ORIGINS
+        value: "*"
