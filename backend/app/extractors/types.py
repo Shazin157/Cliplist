@@ -14,4 +14,5 @@ class ExtractedContent:
     thumbnail_path: str = ""
     image_paths: list[Path] = field(default_factory=list)
     audio_path: Optional[Path] = None
+    remote_video_url: str = ""
     error: str = ""

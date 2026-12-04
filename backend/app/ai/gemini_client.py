@@ -38,11 +38,18 @@ async def extract_with_gemini(
     )
 
     parts: list[dict] = [{"text": prompt_text}]
+    has_remote_video = False
+    if content.remote_video_url.strip():
+        parts.append({"fileData": {"fileUri": content.remote_video_url.strip()}})
+        has_remote_video = True
 
+    fallback_parts: list[dict] = [{"text": prompt_text}]
     for img_path in content.image_paths[: settings.max_frames]:
         if Path(img_path).exists():
             b64, mime = image_to_resized_jpeg_b64(Path(img_path), max_dim=1280)
-            parts.append({"inlineData": {"mimeType": mime, "data": b64}})
+            img_part = {"inlineData": {"mimeType": mime, "data": b64}}
+            parts.append(img_part)
+            fallback_parts.append(img_part)
 
     if (
         not content.transcript.strip()
@@ -51,20 +58,36 @@ async def extract_with_gemini(
         and Path(content.audio_path).stat().st_size <= 10 * 1024 * 1024
     ):
         audio_b64 = base64.b64encode(Path(content.audio_path).read_bytes()).decode("ascii")
-        parts.append({"inlineData": {"mimeType": "audio/wav", "data": audio_b64}})
+        audio_part = {"inlineData": {"mimeType": "audio/wav", "data": audio_b64}}
+        parts.append(audio_part)
+        fallback_parts.append(audio_part)
 
-    payload = {
-        "systemInstruction": {"parts": [{"text": EXTRACTION_SYSTEM_PROMPT}]},
-        "contents": [{"role": "user", "parts": parts}],
-        "generationConfig": {
-            "temperature": 0.15,
-            "responseMimeType": "application/json",
-        },
-    }
+    def _build_payload(req_parts: list[dict]) -> dict:
+        return {
+            "systemInstruction": {"parts": [{"text": EXTRACTION_SYSTEM_PROMPT}]},
+            "contents": [{"role": "user", "parts": req_parts}],
+            "generationConfig": {
+                "temperature": 0.15,
+                "responseMimeType": "application/json",
+            },
+        }
 
     url = f"{GEMINI_API_BASE}/{chosen_model}:generateContent?key={key}"
     async with httpx.AsyncClient(timeout=90.0) as client:
-        resp = await client.post(url, json=payload)
+        resp = await client.post(url, json=_build_payload(parts))
+        if (
+            resp.status_code != 200
+            and has_remote_video
+            and (
+                content.title.strip()
+                or content.description.strip()
+                or content.transcript.strip()
+                or len(fallback_parts) > 1
+                or user_notes.strip()
+            )
+        ):
+            # Retry without fileData if Gemini cannot access the YouTube URL directly (e.g. private/restricted)
+            resp = await client.post(url, json=_build_payload(fallback_parts))
         if resp.status_code != 200:
             raise RuntimeError(f"Gemini API error {resp.status_code}: {resp.text[:400]}")
         data = resp.json()

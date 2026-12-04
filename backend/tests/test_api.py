@@ -281,3 +281,109 @@ def test_security_auth_ssrf_and_sync(tmp_path: Path, monkeypatch):
         synced = sync_res.json()["sources"]
         assert len(synced) == 1
         assert synced[0]["items"][0]["title"] == "Use X-API-Key"
+
+
+def test_youtube_short_bot_check_fallback(tmp_path: Path, monkeypatch):
+    from app import config
+    from app.extractors import youtube as yt_mod
+
+    monkeypatch.setattr(config.settings, "data_dir", tmp_path)
+    monkeypatch.setattr(config.settings, "gemini_api_key", "fake-gemini-key")
+
+    class BotBlockedYDL:
+        def __init__(self, opts):
+            self.opts = opts
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def extract_info(self, url, download=False):
+            raise RuntimeError("ERROR: [youtube] eeJcKI72qoQ: Sign in to confirm you're not a bot.")
+
+        def download(self, urls):
+            raise RuntimeError("bot check")
+
+    monkeypatch.setattr(yt_mod.yt_dlp, "YoutubeDL", BotBlockedYDL)
+    monkeypatch.setattr(yt_mod, "fetch_youtube_transcript", lambda vid: "")
+    monkeypatch.setattr(
+        yt_mod,
+        "_fetch_youtube_fallback_metadata",
+        lambda vid: {
+            "title": "Useful AI Tools Short",
+            "creator": "TechChannel",
+            "description": "Quick recap",
+            "thumbnail_url": "https://i.ytimg.com/vi/eeJcKI72qoQ/hqdefault.jpg",
+        },
+    )
+    monkeypatch.setattr(yt_mod, "_download_thumbnail", lambda url, work_dir: "")
+
+    extracted = yt_mod.extract_youtube("https://youtube.com/shorts/eeJcKI72qoQ?si=test", 77)
+    assert extracted.error == ""
+    assert extracted.platform == "youtube"
+    assert extracted.content_type == "short"
+    assert extracted.title == "Useful AI Tools Short"
+    assert extracted.creator == "TechChannel"
+    assert extracted.remote_video_url == "https://www.youtube.com/watch?v=eeJcKI72qoQ"
+
+
+def test_gemini_client_includes_remote_video_uri(monkeypatch):
+    import asyncio
+    from app.ai.gemini_client import extract_with_gemini
+
+    captured_payloads = []
+
+    class FakeResponse:
+        status_code = 200
+        text = "ok"
+
+        def json(self):
+            return {
+                "candidates": [
+                    {
+                        "content": {
+                            "parts": [
+                                {
+                                    "text": '{"title": "Short Ideas", "summary": "From Short", "category": "Tools & Apps", "is_list": true, "tags": ["ai"], "links": [], "items": [{"title": "Tool 1", "details": "Fast", "item_type": "tool"}]}'
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+
+    class FakeAsyncClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+        async def post(self, url, json):
+            captured_payloads.append(json)
+            return FakeResponse()
+
+    monkeypatch.setattr("app.ai.gemini_client.httpx.AsyncClient", FakeAsyncClient)
+
+    content = ExtractedContent(
+        platform="youtube",
+        content_type="short",
+        title="Useful AI Tools Short",
+        remote_video_url="https://www.youtube.com/watch?v=eeJcKI72qoQ",
+    )
+    result = asyncio.run(
+        extract_with_gemini(
+            content,
+            source_url="https://www.youtube.com/shorts/eeJcKI72qoQ",
+            api_key="test-key",
+        )
+    )
+    assert result.title == "Short Ideas"
+    assert result.items[0].title == "Tool 1"
+    parts = captured_payloads[0]["contents"][0]["parts"]
+    assert {"fileData": {"fileUri": "https://www.youtube.com/watch?v=eeJcKI72qoQ"}} in parts
