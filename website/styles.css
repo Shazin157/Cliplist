@@ -71,16 +71,12 @@ body {
   font-size: 1.12rem;
 }
 
-.brand-mark {
-  width: 34px;
-  height: 34px;
+.brand-logo {
+  width: 36px;
+  height: 36px;
   border-radius: 10px;
-  background: linear-gradient(135deg, var(--coral), var(--cobalt));
-  display: grid;
-  place-items: center;
-  font-size: 0.85rem;
-  font-weight: 800;
-  color: #ffffff;
+  border: 1px solid var(--border);
+  display: block;
 }
 
 .nav-links {
