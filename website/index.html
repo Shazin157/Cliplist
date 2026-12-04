@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClipList — Turn Instagram &amp; YouTube Videos into Offline Lists</title>
+  <meta name="description" content="Share any Instagram Reel, carousel, or YouTube video to ClipList. Scan captions, audio, and on-screen text into clean summaries, bullet points, and clickable links—saved offline on your phone." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,600;6..72,700;6..72,800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-mark">CL</span>
+        <span class="brand-name">ClipList</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#how-it-works">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#setup">Setup</a>
+        <a href="downloads/ClipList.apk" download="ClipList.apk" class="btn btn-sm btn-primary">Download APK</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="pill">
+            <span class="pill-dot"></span>
+            Android App • Offline Library • Laptop + Gemini Cloud
+          </div>
+          <h1>Save <span class="coral-text">Instagram</span> &amp; <span class="cobalt-text">YouTube</span> ideas as clean notes—readable offline.</h1>
+          <p class="hero-subtitle">
+            Tap <strong>Share → Save to ClipList</strong> on any Reel, Short, video, or carousel. ClipList scans the audio, captions, and on-screen text into clean summaries, grouped bullet points, and clickable links cached directly on your phone.
+          </p>
+
+          <div class="hero-actions">
+            <a href="downloads/ClipList.apk" download="ClipList.apk" class="btn btn-lg btn-primary" id="download-btn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Download ClipList APK
+            </a>
+            <a href="#setup" class="btn btn-lg btn-ghost">Setup Guide</a>
+          </div>
+
+          <div class="apk-meta">
+            <span>Latest Build (Nordic Slate &amp; Coral)</span>
+            <span>•</span>
+            <span>19.3 MB</span>
+            <span>•</span>
+            <span>Android 8.0+</span>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat">
+              <strong>1-Tap Mode Switch</strong>
+              <span>Laptop Local AI ↔ Gemini Cloud</span>
+            </div>
+            <div class="stat">
+              <strong>100% Offline</strong>
+              <span>SQLite + Thumbnail Disk Cache</span>
+            </div>
+            <div class="stat">
+              <strong>Security First</strong>
+              <span>Keystore Token + HTTPS Cloud</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Nordic Slate & Coral Phone Mockup -->
+        <div class="hero-demo">
+          <div class="demo-tabs" role="tablist" aria-label="Phone Screen Preview">
+            <button class="demo-tab active" data-view="home" role="tab" aria-selected="true">Home Grid</button>
+            <button class="demo-tab" data-view="detail" role="tab" aria-selected="false">Video Detail</button>
+          </div>
+
+          <div class="phone-frame">
+            <div class="phone-notch"></div>
+            <div class="phone-screen" id="phone-screen"></div>
+          </div>
+          <p class="demo-hint">Interactive preview: tap the <strong>Laptop / Cloud / Auto</strong> pill, folders, or clip cards.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how-it-works" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Workflow</span>
+          <h2>From scrolling to organized in three steps</h2>
+          <p>Queue posts in one tap without losing your place, then read your extracted notes anytime—even in airplane mode.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="card step-card">
+            <span class="step-num">01</span>
+            <h3>Share in 1 Tap</h3>
+            <p>In Instagram or YouTube, tap <strong>Share → Save to ClipList</strong>. It routes to your Laptop, Cloud Gemini server, or queues offline if you have no signal.</p>
+          </article>
+
+          <article class="card step-card">
+            <span class="step-num">02</span>
+            <h3>Audio + Visual Scan</h3>
+            <p>Extracts spoken words (<strong>Whisper</strong>), on-screen text &amp; numbered lists (<strong>RapidOCR</strong>), captions, and every website/URL mentioned.</p>
+          </article>
+
+          <article class="card step-card">
+            <span class="step-num">03</span>
+            <h3>Read Offline Anytime</h3>
+            <p>Browse by Category Folders, search across every extracted point, open clickable links, or copy clean Markdown notes with zero internet needed.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Capabilities</span>
+          <h2>Designed for real Reels, Shorts &amp; Carousels</h2>
+        </div>
+
+        <div class="features-grid">
+          <div class="card feature-card">
+            <div class="feature-icon">📋</div>
+            <h3>Verbatim Lists &amp; Summaries</h3>
+            <p>Captures multi-slide cheat sheets and grouped numbered lists (like <em>Master Git</em> or <em>Master AWS</em>) alongside a concise summary card.</p>
+          </div>
+
+          <div class="card feature-card">
+            <div class="feature-icon">🔗</div>
+            <h3>Links &amp; Websites Card</h3>
+            <p>Automatically pulls URLs and domains from captions, transcripts, and video frames into one-tap clickable link cards.</p>
+          </div>
+
+          <div class="card feature-card">
+            <div class="feature-icon">🔄</div>
+            <h3>Laptop ↔ Gemini Toggle</h3>
+            <p>Tap the top-right mode pill to rotate between <strong>Laptop</strong> (local Ollama), <strong>Cloud</strong> (Gemini on mobile data), and <strong>Auto</strong>.</p>
+          </div>
+
+          <div class="card feature-card">
+            <div class="feature-icon">📴</div>
+            <h3>Full Offline Library</h3>
+            <p>Every summarized clip, bullet point, link, and thumbnail syncs into an on-device SQLite cache so you never need data to read saved notes.</p>
+          </div>
+
+          <div class="card feature-card">
+            <div class="feature-icon">📸</div>
+            <h3>Screenshot Fallback</h3>
+            <p>If Instagram blocks or hides a private post, share screenshots straight to ClipList to scan and extract every item from the images.</p>
+          </div>
+
+          <div class="card feature-card">
+            <div class="feature-icon">🔒</div>
+            <h3>Keystore &amp; API Token Security</h3>
+            <p>Your API token is encrypted in Android Keystore, cloud traffic requires HTTPS, and your Gemini key never leaves your server.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Setup Guide -->
+    <section id="setup" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Installation</span>
+          <h2>Install on Android in 2 minutes</h2>
+          <p>Download the APK on your phone, then connect either your Laptop backend, your Cloud Gemini server, or both.</p>
+        </div>
+
+        <div class="setup-list">
+          <div class="card setup-step">
+            <div class="setup-badge">Step 1</div>
+            <div class="setup-body">
+              <h3>Install ClipList.apk on Android</h3>
+              <p>Download the APK on your Android phone, open it from your Downloads, and allow <em>Install unknown apps</em> if Android prompts.</p>
+              <a href="downloads/ClipList.apk" download="ClipList.apk" class="btn btn-sm btn-primary">Download ClipList.apk (19.3 MB)</a>
+            </div>
+          </div>
+
+          <div class="card setup-step">
+            <div class="setup-badge">Step 2</div>
+            <div class="setup-body">
+              <h3>Connect Laptop (Wi-Fi) and/or Cloud (Mobile Data)</h3>
+              <p>Open <strong>ClipList → Settings</strong> on your phone to enter your Laptop LAN URL (<code>http://&lt;PC_IP&gt;:8000</code>) and/or your Cloud Render URL (<code>https://...onrender.com</code> + <code>API_TOKEN</code>).</p>
+              <div class="code-box">
+                <code id="cmd-backend">powershell -ExecutionPolicy Bypass -File .\backend\start_backend.ps1</code>
+                <button class="copy-btn" data-copy-target="cmd-backend">Copy</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card setup-step">
+            <div class="setup-badge">Step 3</div>
+            <div class="setup-body">
+              <h3>Share from Instagram or YouTube</h3>
+              <p>Tap <strong>Share → Save to ClipList</strong> on any video, Short, Reel, or screenshot. Flip the top-right pill anytime between <strong>Laptop</strong>, <strong>Cloud</strong>, and <strong>Auto</strong>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="brand">
+        <span class="brand-mark">CL</span>
+        <span class="brand-name">ClipList</span>
+      </div>
+      <p class="footer-note">Nordic Slate &amp; Coral Edition • Offline-First Android App</p>
+      <a href="downloads/ClipList.apk" download="ClipList.apk" class="footer-link">Download APK</a>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
