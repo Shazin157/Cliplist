@@ -28,6 +28,34 @@ const CLIPS = [
     ],
     meta: "5 points",
   },
+  {
+    id: "aitools",
+    folder: "How-To",
+    platform: "YT VIDEO",
+    title: "5 Offline AI Apps",
+    summary: "Run local LLMs and speech models on Android without cloud.",
+    grad: "linear-gradient(135deg, #1E3A8A, #2563EB)",
+    links: [{ label: "huggingface.co", url: "https://huggingface.co" }],
+    items: [
+      { title: "LiteRT-LM", details: "On-device Qwen & Gemma" },
+      { title: "Sherpa-ONNX", details: "Offline Whisper audio" },
+    ],
+    meta: "5 points",
+  },
+  {
+    id: "matcha",
+    folder: "Travel",
+    platform: "IG REEL",
+    title: "Kyoto Cafe Guide",
+    summary: "Must-visit matcha roasters and morning bakeries.",
+    grad: "linear-gradient(135deg, #065F46, #10B981)",
+    links: [{ label: "Saved Map", url: "https://maps.google.com" }],
+    items: [
+      { title: "Weekenders Coffee", details: "Hidden courtyard pour-over" },
+      { title: "Ippodo Tea", details: "Traditional ceremonial whisking" },
+    ],
+    meta: "4 points",
+  },
 ];
 
 const FOLDERS = ["All", "How-To", "Travel"];
@@ -46,20 +74,22 @@ function renderPhone() {
   if (activeView === "home") {
     const modeStyle = {
       "Auto AI": { icon: "✦", bg: "#DCFCE7", color: "#15803D" },
-      "Qwen 0.8B": { icon: "⚡", bg: "#FEECEB", color: "#E14D43" },
-      "Instant OCR": { icon: "📱", bg: "#E2E8F0", color: "#0F172A" },
+      "Laptop": { icon: "💻", bg: "#E0ECFF", color: "#1D4ED8" },
+      "Cloud": { icon: "☁", bg: "#E0ECFF", color: "#1D4ED8" },
+      "Phone AI": { icon: "📱", bg: "#FEECEB", color: "#E14D43" },
     }[activeMode] || { icon: "✦", bg: "#DCFCE7", color: "#15803D" };
 
     const visible = activeFolder === "All" ? CLIPS : CLIPS.filter((c) => c.folder === activeFolder);
 
     screenEl.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;flex-direction:column;gap:8px;">
         <div class="m-header">
           <div class="m-title">My ClipList</div>
           <button class="m-mode-pill" style="background:${modeStyle.bg};color:${modeStyle.color};" onclick="cycleDemoMode()">
             ${modeStyle.icon} ${activeMode}
           </button>
         </div>
+        <div class="m-search">🔍 Search points, folders & links...</div>
         <div class="m-folders">
           ${FOLDERS.map((f) => `<button class="m-folder ${activeFolder === f ? "active" : ""}" onclick="selectDemoFolder('${f}')">${f}</button>`).join("")}
         </div>
@@ -71,7 +101,10 @@ function renderPhone() {
               </div>
               <div class="m-card-body">
                 <div class="m-card-title">${c.title}</div>
-                <div class="m-card-sub">${c.meta} • Offline</div>
+                <div class="m-card-meta-row">
+                  <div class="m-card-sub">${c.meta}</div>
+                  <span class="m-video-pill">↗ Video</span>
+                </div>
               </div>
             </button>
           `).join("")}

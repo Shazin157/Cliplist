@@ -233,8 +233,11 @@
                 <strong>Install Prerequisites on Windows / Mac</strong>
                 <p>Install <strong>Python 3.11+</strong>, <strong>FFmpeg</strong>, and <strong>Ollama</strong> (<code>ollama.com</code>), then pull a local model:</p>
                 <div class="code-wrap">
+                  <div class="code-head">
+                    <span>Terminal</span>
+                    <button class="copy-btn" data-copy="ollama pull qwen3.5:4b">Copy</button>
+                  </div>
                   <pre><code>ollama pull qwen3.5:4b</code></pre>
-                  <button class="copy-btn" data-copy="ollama pull qwen3.5:4b">Copy</button>
                 </div>
               </div>
             </div>
@@ -245,14 +248,17 @@
                 <strong>Download Backend &amp; Configure <code>.env</code></strong>
                 <p>Download the server bundle below, unzip it, copy <code>.env.example</code> to <code>.env</code> (<code>AI_MODE=hybrid</code> or <code>local</code>), and start Uvicorn:</p>
                 <div class="howto-actions">
-                  <a href="downloads/cliplist-backend.zip" download="cliplist-backend.zip" class="btn btn-sm btn-outline-slate">⬇ Download cliplist-backend.zip (43 KB)</a>
+                  <a href="downloads/cliplist-backend.zip" download="cliplist-backend.zip" class="btn btn-sm btn-outline-slate">⬇ Server Bundle (.zip • 43 KB)</a>
                 </div>
                 <div class="code-wrap">
+                  <div class="code-head">
+                    <span>PowerShell</span>
+                    <button class="copy-btn" data-copy="cd cliplist-backend&#10;python -m venv .venv&#10;.\.venv\Scripts\pip install -r requirements.txt&#10;.\start_backend.ps1">Copy</button>
+                  </div>
                   <pre><code>cd cliplist-backend
 python -m venv .venv
 .\.venv\Scripts\pip install -r requirements.txt
 .\start_backend.ps1</code></pre>
-                  <button class="copy-btn" data-copy="cd cliplist-backend&#10;python -m venv .venv&#10;.\.venv\Scripts\pip install -r requirements.txt&#10;.\start_backend.ps1">Copy</button>
                 </div>
               </div>
             </div>
@@ -263,8 +269,11 @@ python -m venv .venv
                 <strong>Find Your PC's Local Wi-Fi IP</strong>
                 <p>Keep your phone and laptop on the same Wi-Fi, allow port <code>8000</code> in Windows Firewall, and check your IPv4 address:</p>
                 <div class="code-wrap">
+                  <div class="code-head">
+                    <span>PowerShell / CMD</span>
+                    <button class="copy-btn" data-copy="ipconfig">Copy</button>
+                  </div>
                   <pre><code>ipconfig</code></pre>
-                  <button class="copy-btn" data-copy="ipconfig">Copy</button>
                 </div>
               </div>
             </div>
@@ -296,7 +305,7 @@ python -m venv .venv
                 <strong>Deploy Server Bundle to Render / Docker Host</strong>
                 <p>Download the backend bundle below, upload it to your own GitHub repo (or deploy via Docker / <code>render.yaml</code>), and create a <strong>New Web Service</strong> on <code>render.com</code>:</p>
                 <div class="howto-actions">
-                  <a href="downloads/cliplist-backend.zip" download="cliplist-backend.zip" class="btn btn-sm btn-outline-slate">⬇ Download cliplist-backend.zip (43 KB)</a>
+                  <a href="downloads/cliplist-backend.zip" download="cliplist-backend.zip" class="btn btn-sm btn-outline-slate">⬇ Server Bundle (.zip • 43 KB)</a>
                 </div>
               </div>
             </div>
@@ -307,12 +316,15 @@ python -m venv .venv
                 <strong>Set Cloud Environment Variables</strong>
                 <p>Add these exact environment variables in Render (choose your own strong random <code>API_TOKEN</code>):</p>
                 <div class="code-wrap">
+                  <div class="code-head">
+                    <span>Render Env Vars</span>
+                    <button class="copy-btn" data-copy="CLOUD_MODE=true&#10;AI_MODE=gemini&#10;GEMINI_API_KEY=your_gemini_key_here&#10;API_TOKEN=your_secret_api_token&#10;ALLOWED_ORIGINS=*">Copy</button>
+                  </div>
                   <pre><code>CLOUD_MODE=true
 AI_MODE=gemini
 GEMINI_API_KEY=your_gemini_key_here
 API_TOKEN=your_secret_api_token
 ALLOWED_ORIGINS=*</code></pre>
-                  <button class="copy-btn" data-copy="CLOUD_MODE=true&#10;AI_MODE=gemini&#10;GEMINI_API_KEY=your_gemini_key_here&#10;API_TOKEN=your_secret_api_token&#10;ALLOWED_ORIGINS=*">Copy</button>
                 </div>
               </div>
             </div>
