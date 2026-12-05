@@ -300,33 +300,63 @@ body {
 
 .phone-shell {
   width: 100%;
-  max-width: 340px;
+  max-width: 304px;
   background: #020617;
   border: 2px solid rgba(255, 255, 255, 0.16);
-  border-radius: 32px;
-  padding: 10px;
+  border-radius: 36px;
+  padding: 10px 10px 12px;
   box-shadow: 0 28px 64px rgba(0, 0, 0, 0.45);
 }
 
 .phone-speaker {
-  width: 72px;
-  height: 10px;
+  width: 64px;
+  height: 7px;
   border-radius: 999px;
   background: #1e293b;
-  margin: 0 auto 8px;
+  margin: 2px auto 8px;
 }
 
 .phone-viewport {
   background: var(--bg);
   color: var(--text);
-  border-radius: 22px;
-  padding: 12px;
-  min-height: 360px;
+  border-radius: 26px;
+  padding: 12px 12px 10px;
+  min-height: 540px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 10px;
   text-align: left;
+}
+
+.m-statusbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--text);
+  opacity: 0.72;
+  padding: 0 2px 2px;
+}
+
+.m-sec-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.phone-gesture-bar {
+  width: 96px;
+  height: 4px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  margin: 4px auto 0;
 }
 
 .m-header {
@@ -404,8 +434,8 @@ body {
 }
 
 .m-thumb {
-  height: 54px;
-  padding: 5px;
+  height: 76px;
+  padding: 6px;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
