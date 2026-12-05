@@ -321,11 +321,12 @@ body {
   color: var(--text);
   border-radius: 22px;
   padding: 12px;
-  min-height: 420px;
+  min-height: 360px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 10px;
+  text-align: left;
 }
 
 .m-header {
@@ -384,8 +385,22 @@ body {
   border: 1px solid var(--border);
   border-radius: 12px;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0;
+  font-family: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+.m-search {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 9px;
+  font-size: 0.7rem;
+  color: var(--muted);
 }
 
 .m-thumb {
@@ -406,7 +421,30 @@ body {
 }
 
 .m-card-body {
-  padding: 7px 8px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  flex: 1;
+}
+
+.m-card-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.m-video-pill {
+  background: #e0ecff;
+  color: #1d4ed8;
+  font-size: 0.58rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 5px;
+  white-space: nowrap;
 }
 
 .m-card-title {
@@ -755,6 +793,13 @@ body {
   margin: 0 0 12px;
 }
 
+.howto-actions .btn {
+  width: 100%;
+  justify-content: center;
+  font-size: 0.85rem;
+  padding: 10px 14px;
+}
+
 .btn-outline-slate {
   background: var(--bg-tint);
   color: var(--text);
@@ -891,20 +936,34 @@ body {
 }
 
 .code-wrap {
-  position: relative;
   width: 100%;
   max-width: 100%;
   background: #0f172a;
   color: #e2e8f0;
   border-radius: 12px;
-  padding: 12px 68px 12px 14px;
-  overflow-x: auto;
+  overflow: hidden;
+}
+
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px 7px 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #94a3b8;
 }
 
 .code-wrap pre {
   margin: 0;
+  padding: 11px 14px;
+  overflow-x: auto;
+  text-align: left;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   line-height: 1.5;
 }
 
@@ -912,20 +971,21 @@ body {
   background: transparent;
   color: inherit;
   padding: 0;
+  white-space: pre;
+  word-break: normal;
+  overflow-wrap: normal;
 }
 
 .copy-btn {
-  position: absolute;
-  top: 8px;
-  right: 8px;
   background: rgba(255, 255, 255, 0.12);
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 8px;
-  padding: 4px 10px;
-  font-size: 0.74rem;
+  border-radius: 7px;
+  padding: 3px 10px;
+  font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .copy-btn:hover {
