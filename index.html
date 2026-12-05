@@ -22,7 +22,7 @@
       </a>
       <nav class="nav-links" aria-label="Primary">
         <a href="#pipeline">How it works</a>
-        <a href="#routing">Laptop &amp; Cloud</a>
+        <a href="#routing">On-Device AI</a>
         <a href="#start">Install</a>
         <a href="downloads/ClipList.apk" download="ClipList.apk" class="btn btn-sm btn-coral">Download APK</a>
       </nav>
@@ -36,7 +36,7 @@
     <div class="mobile-drawer" id="mobile-drawer" hidden>
       <div class="container drawer-inner">
         <a href="#pipeline" class="drawer-link">How it works</a>
-        <a href="#routing" class="drawer-link">Laptop &amp; Cloud</a>
+        <a href="#routing" class="drawer-link">On-Device AI</a>
         <a href="#start" class="drawer-link">Install</a>
         <a href="downloads/ClipList.apk" download="ClipList.apk" class="btn btn-md btn-coral drawer-cta">Download ClipList.apk</a>
       </div>
@@ -48,10 +48,10 @@
     <section class="hero-band">
       <div class="container hero-grid">
         <div class="hero-copy reveal">
-          <div class="hero-badge">Android • Free &amp; Offline-First</div>
+          <div class="hero-badge">100% On-Device • Zero Server Needed</div>
           <h1>Turn saved videos into <span class="coral-accent">clean notes.</span></h1>
           <p class="hero-lead">
-            Share any Instagram Reel or YouTube video to ClipList. It reads the audio, captions, and on-screen lists—then saves everything offline on your phone.
+            Share any Instagram Reel or YouTube video to ClipList. It reads captions, spoken audio, and on-screen lists right on your phone—and keeps everything offline.
           </p>
 
           <div class="hero-cta-row" id="hero-cta-anchor">
@@ -65,7 +65,7 @@
             </a>
             <a href="#pipeline" class="btn btn-lg btn-dark-ghost">See how it works</a>
           </div>
-          <div class="apk-sub">ClipList.apk • 19.7 MB • Android 8.0+</div>
+          <div class="apk-sub" id="apk-size-hero">ClipList.apk (66.1 MB) • Android 8.0+ (arm64) • No setup required</div>
         </div>
 
         <!-- Clean Interactive Phone Preview -->
@@ -154,54 +154,54 @@
       </div>
     </section>
 
-    <!-- Diagram 2: Interactive Laptop vs Cloud Routing -->
+    <!-- Diagram 2: Pick Your On-Device AI Model -->
     <section id="routing" class="section section-tinted">
       <div class="container">
         <div class="section-intro reveal">
-          <span class="eyebrow">Smart Mode Toggle</span>
-          <h2>One app, two ways to scan</h2>
-          <p>Tap a mode below to see where your links go.</p>
+          <span class="eyebrow">Pick Your AI Brain</span>
+          <h2>Runs 100% on your phone</h2>
+          <p>Tap a model below to match your phone's RAM and storage.</p>
         </div>
 
-        <div class="route-switcher reveal" role="tablist" aria-label="Backend mode">
-          <button class="route-pill active" data-route="laptop" role="tab" aria-selected="true">💻 Laptop (Wi-Fi)</button>
-          <button class="route-pill" data-route="cloud" role="tab" aria-selected="false">☁ Cloud (Mobile Data)</button>
-          <button class="route-pill" data-route="offline" role="tab" aria-selected="false">📴 No Internet</button>
+        <div class="route-switcher reveal" role="tablist" aria-label="On-device AI model">
+          <button class="route-pill active" data-route="compact" role="tab" aria-selected="true">⚡ Instant / Compact</button>
+          <button class="route-pill" data-route="balanced" role="tab" aria-selected="false">🧠 Balanced / Nano</button>
+          <button class="route-pill" data-route="voice" role="tab" aria-selected="false">🎙 Multilingual Voice</button>
         </div>
 
         <div class="routing-diagram reveal" id="routing-diagram">
           <div class="route-source">
             <div class="route-box phone-box">
               <strong>Your Phone</strong>
-              <span>ClipList App</span>
+              <span>Zero Server • Offline</span>
             </div>
           </div>
 
           <div class="route-branches">
-            <div class="route-card active" data-branch="laptop">
+            <div class="route-card active" data-branch="compact">
               <div class="route-line"></div>
               <div class="route-box">
-                <span class="route-tag">Home Wi-Fi</span>
-                <strong>Laptop Server</strong>
-                <span>Ollama + Whisper + OCR</span>
+                <span class="route-tag">2–4 GB RAM</span>
+                <strong>Instant OCR + Qwen 0.8B</strong>
+                <span>ML Kit Text OCR + ~464 MB Local Model</span>
               </div>
             </div>
 
-            <div class="route-card" data-branch="cloud">
+            <div class="route-card" data-branch="balanced">
               <div class="route-line"></div>
               <div class="route-box">
-                <span class="route-tag">Mobile Data</span>
-                <strong>Cloud Server</strong>
-                <span>Gemini AI + HTTPS + API Key</span>
+                <span class="route-tag">6+ GB RAM / Flagship</span>
+                <strong>Qwen 1.5B / Gemini Nano</strong>
+                <span>~920 MB–1.5 GB or built-in AICore NPU</span>
               </div>
             </div>
 
-            <div class="route-card" data-branch="offline">
+            <div class="route-card" data-branch="voice">
               <div class="route-line"></div>
               <div class="route-box">
-                <span class="route-tag">Offline</span>
-                <strong>Phone Cache</strong>
-                <span>Read saved notes &amp; queue links</span>
+                <span class="route-tag">Optional Add-On</span>
+                <strong>Whisper Speech AI</strong>
+                <span>English (~99 MB) or 90+ Languages (~153 MB)</span>
               </div>
             </div>
           </div>
@@ -222,27 +222,27 @@
             <span class="q-num">1</span>
             <div>
               <strong>Install APK</strong>
-              <p>Download and install ClipList on Android 8.0+.</p>
+              <p>Download and install ClipList on Android 8.0+ (arm64).</p>
             </div>
           </div>
           <div class="q-step">
             <span class="q-num">2</span>
             <div>
-              <strong>Connect Server</strong>
-              <p>Paste your Laptop Wi-Fi URL or Cloud URL in Settings.</p>
+              <strong>Pick AI Brain (Optional)</strong>
+              <p>Use Instant OCR right away, or download an offline AI model in Settings.</p>
             </div>
           </div>
           <div class="q-step">
             <span class="q-num">3</span>
             <div>
               <strong>Share &amp; Save</strong>
-              <p>Tap Share on any Reel or YouTube video.</p>
+              <p>Tap Share on any Instagram Reel, Carousel, or YouTube video.</p>
             </div>
           </div>
         </div>
 
         <div class="bottom-cta reveal">
-          <a href="downloads/ClipList.apk" download="ClipList.apk" class="btn btn-lg btn-coral">Download ClipList.apk (19.7 MB)</a>
+          <a href="downloads/ClipList.apk" download="ClipList.apk" class="btn btn-lg btn-coral">Download ClipList.apk (66.1 MB)</a>
         </div>
       </div>
     </section>
@@ -252,7 +252,7 @@
   <div class="mobile-sticky-cta" id="mobile-sticky-cta" aria-hidden="true">
     <div class="sticky-cta-info">
       <strong>ClipList</strong>
-      <span>19.7 MB • Android</span>
+      <span>On-Device AI • Android</span>
     </div>
     <a href="downloads/ClipList.apk" download="ClipList.apk" class="btn btn-sm btn-coral">Download APK</a>
   </div>

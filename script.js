@@ -35,7 +35,7 @@ const FOLDERS = ["All", "How-To", "Travel"];
 let activeView = "home";
 let activeFolder = "All";
 let activeClipId = "devops";
-let activeMode = "Laptop";
+let activeMode = "Auto AI";
 
 const screenEl = document.getElementById("phone-screen");
 const tabs = document.querySelectorAll(".demo-tab");
@@ -45,10 +45,10 @@ function renderPhone() {
 
   if (activeView === "home") {
     const modeStyle = {
-      Laptop: { icon: "💻", bg: "#FEECEB", color: "#E14D43" },
-      Cloud: { icon: "☁", bg: "#E2E8F0", color: "#0F172A" },
-      Auto: { icon: "✦", bg: "#DCFCE7", color: "#15803D" },
-    }[activeMode];
+      "Auto AI": { icon: "✦", bg: "#DCFCE7", color: "#15803D" },
+      "Qwen 0.8B": { icon: "⚡", bg: "#FEECEB", color: "#E14D43" },
+      "Instant OCR": { icon: "📱", bg: "#E2E8F0", color: "#0F172A" },
+    }[activeMode] || { icon: "✦", bg: "#DCFCE7", color: "#15803D" };
 
     const visible = activeFolder === "All" ? CLIPS : CLIPS.filter((c) => c.folder === activeFolder);
 
@@ -124,7 +124,7 @@ window.selectDemoFolder = (key) => { activeFolder = key; renderPhone(); };
 window.openDemoClip = (id) => { activeClipId = id; setActiveTab("detail"); };
 window.backToDemoHome = () => { setActiveTab("home"); };
 window.cycleDemoMode = () => {
-  const order = ["Laptop", "Cloud", "Auto"];
+  const order = ["Auto AI", "Qwen 0.8B", "Instant OCR"];
   activeMode = order[(order.indexOf(activeMode) + 1) % order.length];
   renderPhone();
 };
