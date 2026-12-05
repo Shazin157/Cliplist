@@ -22,8 +22,8 @@
       </a>
       <nav class="nav-links" aria-label="Primary">
         <a href="#pipeline">How it works</a>
-        <a href="#routing">On-Device AI</a>
-        <a href="#start">Install</a>
+        <a href="#routing">Modes</a>
+        <a href="#howto">Setup Guide</a>
         <a href="downloads/ClipList.apk" download="ClipList.apk" class="btn btn-sm btn-coral">Download APK</a>
       </nav>
       <div class="mobile-nav-controls">
@@ -36,8 +36,8 @@
     <div class="mobile-drawer" id="mobile-drawer" hidden>
       <div class="container drawer-inner">
         <a href="#pipeline" class="drawer-link">How it works</a>
-        <a href="#routing" class="drawer-link">On-Device AI</a>
-        <a href="#start" class="drawer-link">Install</a>
+        <a href="#routing" class="drawer-link">Modes</a>
+        <a href="#howto" class="drawer-link">Setup Guide</a>
         <a href="downloads/ClipList.apk" download="ClipList.apk" class="btn btn-md btn-coral drawer-cta">Download ClipList.apk</a>
       </div>
     </div>
@@ -48,7 +48,7 @@
     <section class="hero-band">
       <div class="container hero-grid">
         <div class="hero-copy reveal">
-          <div class="hero-badge">100% On-Device • Zero Server Needed</div>
+          <div class="hero-badge">Phone-Only AI • Optional Laptop &amp; Cloud</div>
           <h1>Turn saved videos into <span class="coral-accent">clean notes.</span></h1>
           <p class="hero-lead">
             Share any Instagram Reel or YouTube video to ClipList. It reads captions, spoken audio, and on-screen lists right on your phone—and keeps everything offline.
@@ -154,54 +154,54 @@
       </div>
     </section>
 
-    <!-- Diagram 2: Pick Your On-Device AI Model -->
+    <!-- Diagram 2: Pick Your AI Engine -->
     <section id="routing" class="section section-tinted">
       <div class="container">
         <div class="section-intro reveal">
-          <span class="eyebrow">Pick Your AI Brain</span>
-          <h2>Runs 100% on your phone</h2>
-          <p>Tap a model below to match your phone's RAM and storage.</p>
+          <span class="eyebrow">3 Processing Modes</span>
+          <h2>Run on phone, laptop, or cloud</h2>
+          <p>Works 100% offline on your phone out of the box—or connect your own Laptop or Cloud server anytime.</p>
         </div>
 
-        <div class="route-switcher reveal" role="tablist" aria-label="On-device AI model">
-          <button class="route-pill active" data-route="compact" role="tab" aria-selected="true">⚡ Instant / Compact</button>
-          <button class="route-pill" data-route="balanced" role="tab" aria-selected="false">🧠 Balanced / Nano</button>
-          <button class="route-pill" data-route="voice" role="tab" aria-selected="false">🎙 Multilingual Voice</button>
+        <div class="route-switcher reveal" role="tablist" aria-label="Processing mode">
+          <button class="route-pill active" data-route="phone" role="tab" aria-selected="true">📱 Phone Only</button>
+          <button class="route-pill" data-route="laptop" role="tab" aria-selected="false">💻 Laptop (Wi-Fi)</button>
+          <button class="route-pill" data-route="cloud" role="tab" aria-selected="false">☁️ Cloud (Render)</button>
         </div>
 
         <div class="routing-diagram reveal" id="routing-diagram">
           <div class="route-source">
             <div class="route-box phone-box">
-              <strong>Your Phone</strong>
-              <span>Zero Server • Offline</span>
+              <strong>ClipList App</strong>
+              <span>Auto Hybrid Supported</span>
             </div>
           </div>
 
           <div class="route-branches">
-            <div class="route-card active" data-branch="compact">
+            <div class="route-card active" data-branch="phone">
               <div class="route-line"></div>
               <div class="route-box">
-                <span class="route-tag">2–4 GB RAM</span>
-                <strong>Instant OCR + Qwen 0.8B</strong>
-                <span>ML Kit Text OCR + ~464 MB Local Model</span>
+                <span class="route-tag">Zero Setup</span>
+                <strong>On-Device AI + Whisper</strong>
+                <span>Qwen 3 / LFM 2.6B / Gemma 4 / Nano + ML Kit OCR</span>
               </div>
             </div>
 
-            <div class="route-card" data-branch="balanced">
+            <div class="route-card" data-branch="laptop">
               <div class="route-line"></div>
               <div class="route-box">
-                <span class="route-tag">6+ GB RAM / Flagship</span>
-                <strong>Qwen 3 / LFM 2.6B / Gemma 4</strong>
-                <span>~932 MB–2.41 GB or built-in Gemini Nano</span>
+                <span class="route-tag">Home Wi-Fi</span>
+                <strong>Local Laptop Server</strong>
+                <span>FastAPI + Ollama + Whisper + yt-dlp</span>
               </div>
             </div>
 
-            <div class="route-card" data-branch="voice">
+            <div class="route-card" data-branch="cloud">
               <div class="route-line"></div>
               <div class="route-box">
-                <span class="route-tag">Optional Add-On</span>
-                <strong>Whisper Speech AI</strong>
-                <span>English (~99 MB) or 90+ Languages (~153 MB)</span>
+                <span class="route-tag">Anywhere (HTTPS)</span>
+                <strong>Cloud Server (Gemini)</strong>
+                <span>Render Docker + Gemini Flash + API Token</span>
               </div>
             </div>
           </div>
@@ -209,34 +209,148 @@
       </div>
     </section>
 
-    <!-- Minimal 3-Step Quick Start -->
-    <section id="start" class="section">
+    <!-- How-To Setup Guides -->
+    <section id="howto" class="section">
       <div class="container">
         <div class="section-intro reveal">
-          <span class="eyebrow">Get Started</span>
-          <h2>Ready in 3 quick steps</h2>
+          <span class="eyebrow">How-To Setup Guides</span>
+          <h2>Host your own Laptop or Cloud server</h2>
+          <p>Switch tabs below for step-by-step instructions to connect a local PC server or deploy to the cloud.</p>
         </div>
 
-        <div class="quick-steps reveal">
-          <div class="q-step">
-            <span class="q-num">1</span>
-            <div>
-              <strong>Install APK</strong>
-              <p>Download and install ClipList on Android 8.0+ (arm64).</p>
+        <div class="howto-tabs reveal" role="tablist" aria-label="Server setup guide">
+          <button class="howto-tab active" data-howto="laptop" role="tab" aria-selected="true">💻 Local Laptop Server</button>
+          <button class="howto-tab" data-howto="cloud" role="tab" aria-selected="false">☁️ Cloud Server (Render)</button>
+          <button class="howto-tab" data-howto="phone" role="tab" aria-selected="false">📱 Phone-Only Setup</button>
+        </div>
+
+        <!-- Laptop Guide Panel -->
+        <div class="howto-panel active reveal" data-howto-panel="laptop">
+          <div class="howto-grid">
+            <div class="howto-step">
+              <span class="q-num">1</span>
+              <div class="howto-body">
+                <strong>Install Prerequisites on Windows / Mac</strong>
+                <p>Install <strong>Python 3.11+</strong>, <strong>FFmpeg</strong>, and <strong>Ollama</strong> (<code>ollama.com</code>), then pull a local model:</p>
+                <div class="code-wrap">
+                  <pre><code>ollama pull qwen3.5:4b</code></pre>
+                  <button class="copy-btn" data-copy="ollama pull qwen3.5:4b">Copy</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="howto-step">
+              <span class="q-num">2</span>
+              <div class="howto-body">
+                <strong>Install Backend &amp; Configure <code>.env</code></strong>
+                <p>Inside the repository's <code>backend/</code> folder, copy <code>.env.example</code> to <code>.env</code> (<code>AI_MODE=hybrid</code> or <code>local</code>) and start Uvicorn:</p>
+                <div class="code-wrap">
+                  <pre><code>cd backend
+python -m venv .venv
+.\.venv\Scripts\pip install -r requirements.txt
+.\start_backend.ps1</code></pre>
+                  <button class="copy-btn" data-copy="cd backend&#10;python -m venv .venv&#10;.\.venv\Scripts\pip install -r requirements.txt&#10;.\start_backend.ps1">Copy</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="howto-step">
+              <span class="q-num">3</span>
+              <div class="howto-body">
+                <strong>Find Your PC's Local Wi-Fi IP</strong>
+                <p>Keep your phone and laptop on the same Wi-Fi, allow port <code>8000</code> in Windows Firewall, and check your IPv4 address:</p>
+                <div class="code-wrap">
+                  <pre><code>ipconfig</code></pre>
+                  <button class="copy-btn" data-copy="ipconfig">Copy</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="howto-step">
+              <span class="q-num">4</span>
+              <div class="howto-body">
+                <strong>Connect in ClipList App</strong>
+                <p>Open <strong>Settings → 1. Processing Engine</strong>, pick <strong>Laptop Server (Home Wi-Fi)</strong> (or <strong>Auto</strong>), paste <code>http://&lt;YOUR_PC_IP&gt;:8000</code>, then tap <strong>Test Laptop Connection</strong> &amp; <strong>Save &amp; Sync Server Clips</strong>.</p>
+              </div>
             </div>
           </div>
-          <div class="q-step">
-            <span class="q-num">2</span>
-            <div>
-              <strong>Pick AI Brain (Optional)</strong>
-              <p>Use Instant OCR right away, or download an offline AI model in Settings.</p>
+        </div>
+
+        <!-- Cloud Guide Panel -->
+        <div class="howto-panel reveal" data-howto-panel="cloud" hidden>
+          <div class="howto-grid">
+            <div class="howto-step">
+              <span class="q-num">1</span>
+              <div class="howto-body">
+                <strong>Get a Free Gemini API Key</strong>
+                <p>Create an API key in Google AI Studio (<code>aistudio.google.com</code>) for Gemini Flash extraction on mobile data.</p>
+              </div>
+            </div>
+
+            <div class="howto-step">
+              <span class="q-num">2</span>
+              <div class="howto-body">
+                <strong>Deploy <code>backend/</code> to Render (or Docker Host)</strong>
+                <p>Push this repo to GitHub, create a <strong>New Web Service</strong> on <code>render.com</code> with <strong>Docker</strong> runtime and Root Directory <code>backend</code> (or use the included <code>backend/render.yaml</code> blueprint).</p>
+              </div>
+            </div>
+
+            <div class="howto-step">
+              <span class="q-num">3</span>
+              <div class="howto-body">
+                <strong>Set Cloud Environment Variables</strong>
+                <p>Add these exact environment variables in Render (choose your own strong random <code>API_TOKEN</code>):</p>
+                <div class="code-wrap">
+                  <pre><code>CLOUD_MODE=true
+AI_MODE=gemini
+GEMINI_API_KEY=your_gemini_key_here
+API_TOKEN=your_secret_api_token
+ALLOWED_ORIGINS=*</code></pre>
+                  <button class="copy-btn" data-copy="CLOUD_MODE=true&#10;AI_MODE=gemini&#10;GEMINI_API_KEY=your_gemini_key_here&#10;API_TOKEN=your_secret_api_token&#10;ALLOWED_ORIGINS=*">Copy</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="howto-step">
+              <span class="q-num">4</span>
+              <div class="howto-body">
+                <strong>Connect in ClipList App</strong>
+                <p>Open <strong>Settings → 1. Processing Engine</strong>, choose <strong>Cloud Server (HTTPS)</strong> (or <strong>Auto</strong>), paste your <code>https://your-app.onrender.com</code> URL + <code>API_TOKEN</code>, then tap <strong>Test Cloud Connection</strong> &amp; <strong>Save &amp; Sync</strong>.</p>
+              </div>
             </div>
           </div>
-          <div class="q-step">
-            <span class="q-num">3</span>
-            <div>
-              <strong>Share &amp; Save</strong>
-              <p>Tap Share on any Instagram Reel, Carousel, or YouTube video.</p>
+        </div>
+
+        <!-- Phone-Only Panel -->
+        <div class="howto-panel reveal" data-howto-panel="phone" hidden>
+          <div class="howto-grid">
+            <div class="howto-step">
+              <span class="q-num">1</span>
+              <div class="howto-body">
+                <strong>Install ClipList.apk</strong>
+                <p>Works on any <code>arm64</code> Android 8.0+ phone immediately—no Python, Docker, PC, or API keys needed.</p>
+              </div>
+            </div>
+            <div class="howto-step">
+              <span class="q-num">2</span>
+              <div class="howto-body">
+                <strong>Download an Offline AI Model</strong>
+                <p>Open <strong>Settings → 2. Offline AI Brain</strong> and pick a model matching your RAM: <strong>Qwen 3 1.7B (~932 MB)</strong> for 4–6 GB, or <strong>LFM 2.5 2.6B (~1.56 GB)</strong> / <strong>Gemma 4 E2B (~2.41 GB)</strong> for 8 GB+.</p>
+              </div>
+            </div>
+            <div class="howto-step">
+              <span class="q-num">3</span>
+              <div class="howto-body">
+                <strong>Add Offline Voice (Optional)</strong>
+                <p>Enable <strong>Whisper Tiny.en (~99 MB)</strong> or <strong>Multilingual Whisper Base (~153 MB)</strong> in Section 3 to transcribe spoken Reels &amp; Shorts.</p>
+              </div>
+            </div>
+            <div class="howto-step">
+              <span class="q-num">4</span>
+              <div class="howto-body">
+                <strong>Share Any Link or Screenshot</strong>
+                <p>Share directly from YouTube, Instagram, or your browser. For rate-limited Instagram posts, share screenshots and ML Kit OCR + your local LLM handle the rest offline.</p>
+              </div>
             </div>
           </div>
         </div>
