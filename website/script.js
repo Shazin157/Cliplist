@@ -82,17 +82,22 @@ function renderPhone() {
     const visible = activeFolder === "All" ? CLIPS : CLIPS.filter((c) => c.folder === activeFolder);
 
     screenEl.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <div class="m-statusbar"><span>9:41</span><span>5G • 🔋 98%</span></div>
         <div class="m-header">
-          <div class="m-title">My ClipList</div>
+          <div>
+            <div class="m-title">My ClipList</div>
+            <div style="font-size:0.62rem;color:var(--muted);">14 saved • On-Device Offline</div>
+          </div>
           <button class="m-mode-pill" style="background:${modeStyle.bg};color:${modeStyle.color};" onclick="cycleDemoMode()">
             ${modeStyle.icon} ${activeMode}
           </button>
         </div>
-        <div class="m-search">🔍 Search points, folders & links...</div>
+        <div class="m-search">🔍 Search points, folders &amp; links...</div>
         <div class="m-folders">
           ${FOLDERS.map((f) => `<button class="m-folder ${activeFolder === f ? "active" : ""}" onclick="selectDemoFolder('${f}')">${f}</button>`).join("")}
         </div>
+        <div class="m-sec-row"><span>RECENT SAVES</span><span>All Platforms ▾</span></div>
         <div class="m-grid">
           ${visible.map((c) => `
             <button class="m-card" onclick="openDemoClip('${c.id}')">
@@ -110,24 +115,28 @@ function renderPhone() {
           `).join("")}
         </div>
       </div>
-      <div class="m-fab-row"><span class="m-fab">+ Save</span></div>
+      <div>
+        <div class="m-fab-row"><span class="m-fab">+ Save Link</span></div>
+        <div class="phone-gesture-bar"></div>
+      </div>
     `;
   } else {
     const c = CLIPS.find((x) => x.id === activeClipId) || CLIPS[0];
     screenEl.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:9px;">
-        <div style="display:flex;justify-content:space-between;font-size:0.75rem;">
+        <div class="m-statusbar"><span>9:41</span><span>5G • 🔋 98%</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;">
           <span style="color:var(--coral);font-weight:700;cursor:pointer;" onclick="backToDemoHome()">← Back</span>
           <span style="color:var(--green);font-weight:700;">Offline ✓</span>
         </div>
-        <div style="font-family:'Newsreader',Georgia,serif;font-weight:800;font-size:1rem;">${c.title}</div>
+        <div style="font-family:'Newsreader',Georgia,serif;font-weight:800;font-size:1.05rem;">${c.title}</div>
         <div class="d-card d-summary">
           <div class="d-label">Summary</div>
           <div>${c.summary}</div>
         </div>
         <div class="d-card">
-          <div class="d-label">Links</div>
-          ${c.links.map((l) => `<div style="font-weight:600;">↗ ${l.label}</div>`).join("")}
+          <div class="d-label">Original Video &amp; Links</div>
+          ${c.links.map((l) => `<div style="font-weight:600;color:#1d4ed8;">↗ ${l.label}</div>`).join("")}
         </div>
         <div class="d-card">
           <div class="d-label">Key Points</div>
@@ -139,6 +148,7 @@ function renderPhone() {
           `).join("")}
         </div>
       </div>
+      <div class="phone-gesture-bar"></div>
     `;
   }
 }
