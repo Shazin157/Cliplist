@@ -242,14 +242,17 @@
             <div class="howto-step">
               <span class="q-num">2</span>
               <div class="howto-body">
-                <strong>Install Backend &amp; Configure <code>.env</code></strong>
-                <p>Inside the repository's <code>backend/</code> folder, copy <code>.env.example</code> to <code>.env</code> (<code>AI_MODE=hybrid</code> or <code>local</code>) and start Uvicorn:</p>
+                <strong>Download Backend &amp; Configure <code>.env</code></strong>
+                <p>Download the server bundle below, unzip it, copy <code>.env.example</code> to <code>.env</code> (<code>AI_MODE=hybrid</code> or <code>local</code>), and start Uvicorn:</p>
+                <div class="howto-actions">
+                  <a href="downloads/cliplist-backend.zip" download="cliplist-backend.zip" class="btn btn-sm btn-outline-slate">⬇ Download cliplist-backend.zip (43 KB)</a>
+                </div>
                 <div class="code-wrap">
-                  <pre><code>cd backend
+                  <pre><code>cd cliplist-backend
 python -m venv .venv
 .\.venv\Scripts\pip install -r requirements.txt
 .\start_backend.ps1</code></pre>
-                  <button class="copy-btn" data-copy="cd backend&#10;python -m venv .venv&#10;.\.venv\Scripts\pip install -r requirements.txt&#10;.\start_backend.ps1">Copy</button>
+                  <button class="copy-btn" data-copy="cd cliplist-backend&#10;python -m venv .venv&#10;.\.venv\Scripts\pip install -r requirements.txt&#10;.\start_backend.ps1">Copy</button>
                 </div>
               </div>
             </div>
@@ -290,8 +293,11 @@ python -m venv .venv
             <div class="howto-step">
               <span class="q-num">2</span>
               <div class="howto-body">
-                <strong>Deploy <code>backend/</code> to Render (or Docker Host)</strong>
-                <p>Push this repo to GitHub, create a <strong>New Web Service</strong> on <code>render.com</code> with <strong>Docker</strong> runtime and Root Directory <code>backend</code> (or use the included <code>backend/render.yaml</code> blueprint).</p>
+                <strong>Deploy Server Bundle to Render / Docker Host</strong>
+                <p>Download the backend bundle below, upload it to your own GitHub repo (or deploy via Docker / <code>render.yaml</code>), and create a <strong>New Web Service</strong> on <code>render.com</code>:</p>
+                <div class="howto-actions">
+                  <a href="downloads/cliplist-backend.zip" download="cliplist-backend.zip" class="btn btn-sm btn-outline-slate">⬇ Download cliplist-backend.zip (43 KB)</a>
+                </div>
               </div>
             </div>
 
@@ -357,6 +363,7 @@ ALLOWED_ORIGINS=*</code></pre>
 
         <div class="bottom-cta reveal">
           <a href="downloads/ClipList.apk" download="ClipList.apk" class="btn btn-lg btn-coral">Download ClipList.apk (66.4 MB)</a>
+          <a href="downloads/cliplist-backend.zip" download="cliplist-backend.zip" class="btn btn-lg btn-outline-slate">Download Server Bundle (.zip • 43 KB)</a>
         </div>
       </div>
     </section>
