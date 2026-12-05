@@ -387,3 +387,61 @@ def test_gemini_client_includes_remote_video_uri(monkeypatch):
     assert result.items[0].title == "Tool 1"
     parts = captured_payloads[0]["contents"][0]["parts"]
     assert {"fileData": {"fileUri": "https://www.youtube.com/watch?v=eeJcKI72qoQ"}} in parts
+
+
+def test_instagram_429_falls_back_to_embed_and_og(tmp_path: Path, monkeypatch):
+    from app import config
+    from app.extractors import instagram as ig_mod
+
+    monkeypatch.setattr(config.settings, "data_dir", tmp_path)
+
+    class RateLimitedYDL:
+        def __init__(self, opts):
+            self.opts = opts
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def extract_info(self, url, download=False):
+            raise RuntimeError("ERROR: [Instagram] DfUhNZtgsdu: HTTP Error 429: Too Many Requests")
+
+    monkeypatch.setattr(ig_mod.yt_dlp, "YoutubeDL", RateLimitedYDL)
+    monkeypatch.setattr(
+        ig_mod,
+        "_fetch_embed_fallback",
+        lambda url, is_reel: {
+            "creator": "itsnextwork",
+            "caption": "The 7 levels of Claude",
+            "image_urls": [
+                "https://cdn.example.com/slide1.jpg",
+                "https://cdn.example.com/slide2.jpg",
+            ],
+            "video_urls": ["https://cdn.example.com/slide1.mp4", "https://cdn.example.com/slide2.mp4"],
+        },
+    )
+    monkeypatch.setattr(
+        ig_mod,
+        "_fetch_og_fallback",
+        lambda url: ("NextWork on Instagram", "itsnextwork", "The 7 levels of Claude", ""),
+    )
+
+    def fake_download(media_url: str, dest: Path, *, max_bytes: int = 0) -> bool:
+        if dest.suffix == ".jpg":
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(b"fake-jpg")
+            return True
+        return False
+
+    monkeypatch.setattr(ig_mod, "_download_media_file", fake_download)
+
+    extracted = ig_mod.extract_instagram("https://www.instagram.com/p/DfUhNZtgsdu/", 88)
+    assert extracted.error == ""
+    assert extracted.platform == "instagram"
+    assert extracted.content_type == "carousel"
+    assert extracted.creator == "itsnextwork"
+    assert extracted.description == "The 7 levels of Claude"
+    assert len(extracted.image_paths) == 2
+    assert extracted.thumbnail_path == "source_88/ig_fb_00.jpg"
