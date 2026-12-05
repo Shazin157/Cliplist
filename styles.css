@@ -744,8 +744,26 @@ body {
 }
 
 .bottom-cta {
-  text-align: center;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-top: 28px;
+}
+
+.howto-actions {
+  margin: 0 0 12px;
+}
+
+.btn-outline-slate {
+  background: var(--bg-tint);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.btn-outline-slate:hover {
+  border-color: var(--coral);
+  color: var(--coral);
 }
 
 /* Sticky Mobile Bar */
