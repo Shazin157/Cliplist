@@ -124,10 +124,43 @@ window.selectDemoFolder = (key) => { activeFolder = key; renderPhone(); };
 window.openDemoClip = (id) => { activeClipId = id; setActiveTab("detail"); };
 window.backToDemoHome = () => { setActiveTab("home"); };
 window.cycleDemoMode = () => {
-  const order = ["Auto AI", "Qwen 0.8B", "Instant OCR"];
+  const order = ["Auto AI", "Laptop", "Cloud", "Phone AI"];
   activeMode = order[(order.indexOf(activeMode) + 1) % order.length];
   renderPhone();
 };
+
+// How-To Tabs & Copy Buttons
+const howtoTabs = document.querySelectorAll(".howto-tab");
+const howtoPanels = document.querySelectorAll(".howto-panel");
+howtoTabs.forEach((tab) => {
+  tab.addEventListener("click", () => {
+    const target = tab.dataset.howto;
+    howtoTabs.forEach((t) => {
+      const active = t.dataset.howto === target;
+      t.classList.toggle("active", active);
+      t.setAttribute("aria-selected", String(active));
+    });
+    howtoPanels.forEach((p) => {
+      const match = p.dataset.howtoPanel === target;
+      p.classList.toggle("active", match);
+      p.hidden = !match;
+    });
+  });
+});
+
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const text = btn.dataset.copy || "";
+    try {
+      await navigator.clipboard.writeText(text);
+      const orig = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = orig; }, 1600);
+    } catch {
+      btn.textContent = "Select";
+    }
+  });
+});
 
 tabs.forEach((tab) => {
   tab.addEventListener("click", () => setActiveTab(tab.dataset.view));

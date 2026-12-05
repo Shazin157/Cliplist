@@ -787,6 +787,121 @@ body {
   .reveal { opacity: 1; transform: none; transition: none; }
 }
 
+/* How-To Guide Section */
+.howto-tabs {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.howto-tab {
+  background: var(--bg-tint);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.howto-tab.active {
+  background: var(--coral);
+  border-color: var(--coral);
+  color: #ffffff;
+}
+
+.howto-panel[hidden] {
+  display: none;
+}
+
+.howto-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.howto-step {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+.howto-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.howto-body strong {
+  display: block;
+  font-size: 1rem;
+  margin-bottom: 5px;
+}
+
+.howto-body p {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+.howto-body code {
+  background: var(--bg-tint);
+  color: var(--text);
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+}
+
+.code-wrap {
+  position: relative;
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 68px 12px 14px;
+  overflow-x: auto;
+}
+
+.code-wrap pre {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.code-wrap pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+.copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.copy-btn:hover {
+  background: var(--coral);
+  border-color: var(--coral);
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 900px) {
   .hero-grid {
@@ -830,6 +945,10 @@ body {
   }
 
   .quick-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .howto-grid {
     grid-template-columns: 1fr;
   }
 }
