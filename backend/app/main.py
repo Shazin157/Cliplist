@@ -1,4 +1,6 @@
+import base64
 import io
+import json
 import shutil
 import uuid
 from contextlib import asynccontextmanager
@@ -19,6 +21,7 @@ from app.schemas import (
     IdeaItemCreate,
     IdeaItemOut,
     IdeaItemPatch,
+    PrefetchedMediaSchema,
     RescanRequest,
     ShareResponse,
     ShareUrlRequest,
@@ -103,6 +106,55 @@ def sync_all(since: Optional[str] = Query(default=None)) -> SyncOut:
     return SyncOut(sources=db.get_all_sources_detail(since=since), server_time=utc_now_iso())
 
 
+def _save_prefetched_media(source_id: int, prefetched: Optional[PrefetchedMediaSchema]) -> None:
+    if prefetched is None:
+        return
+    if not (
+        prefetched.embed_html.strip()
+        or prefetched.title.strip()
+        or prefetched.creator.strip()
+        or prefetched.caption.strip()
+        or prefetched.images_b64
+    ):
+        return
+
+    work_dir = settings.media_dir / f"source_{source_id}"
+    work_dir.mkdir(parents=True, exist_ok=True)
+    saved_images: list[str] = []
+
+    for idx, b64_str in enumerate(prefetched.images_b64[: settings.max_frames]):
+        raw_b64 = b64_str.strip()
+        if not raw_b64:
+            continue
+        if "," in raw_b64 and raw_b64.lower().startswith("data:"):
+            raw_b64 = raw_b64.split(",", 1)[1]
+        try:
+            raw_bytes = base64.b64decode(raw_b64, validate=True)
+        except Exception:
+            continue
+        if not raw_bytes or len(raw_bytes) > settings.max_upload_bytes:
+            continue
+        try:
+            with Image.open(io.BytesIO(raw_bytes)) as img:
+                img.verify()
+                fmt = (img.format or "JPEG").upper()
+        except Exception:
+            continue
+        ext = {"PNG": ".png", "WEBP": ".webp"}.get(fmt, ".jpg")
+        dest = work_dir / f"ig_pre_{idx:02d}{ext}"
+        dest.write_bytes(raw_bytes)
+        saved_images.append(dest.name)
+
+    meta = {
+        "embed_html": prefetched.embed_html,
+        "title": prefetched.title,
+        "creator": prefetched.creator,
+        "caption": prefetched.caption,
+        "image_files": saved_images,
+    }
+    (work_dir / "prefetched.json").write_text(json.dumps(meta), encoding="utf-8")
+
+
 @app.post("/sources/share", response_model=ShareResponse, dependencies=[Depends(verify_api_key)])
 def share_url(payload: ShareUrlRequest, request: Request) -> ShareResponse:
     enforce_rate_limit(request)
@@ -114,6 +166,17 @@ def share_url(payload: ShareUrlRequest, request: Request) -> ShareResponse:
     normalized, platform = normalize_url(extracted)
     existing = db.get_source_by_normalized_url(normalized)
     if existing:
+        if existing.status == "failed" or (payload.prefetched is not None and existing.status != "completed"):
+            _save_prefetched_media(existing.id, payload.prefetched)
+            db.set_source_status(existing.id, "queued", "", ai_mode_override=payload.ai_mode)
+            scan_worker.enqueue(existing.id)
+            detail = db.get_source_detail(existing.id)
+            updated = SourceSummaryOut(**detail.model_dump()) if detail else existing
+            return ShareResponse(
+                source=updated,
+                deduplicated=False,
+                message="Re-queued for scanning",
+            )
         return ShareResponse(
             source=existing,
             deduplicated=True,
@@ -127,6 +190,7 @@ def share_url(payload: ShareUrlRequest, request: Request) -> ShareResponse:
         user_notes=payload.notes.strip(),
         ai_mode_override=payload.ai_mode,
     )
+    _save_prefetched_media(created.id, payload.prefetched)
     scan_worker.enqueue(created.id)
     return ShareResponse(
         source=created,
@@ -240,6 +304,8 @@ def rescan_source(source_id: int, payload: Optional[RescanRequest] = None) -> So
     raw = db.get_source_raw(source_id)
     if not raw:
         raise HTTPException(status_code=404, detail="Saved idea not found")
+    if payload and payload.prefetched is not None:
+        _save_prefetched_media(source_id, payload.prefetched)
     ai_mode = payload.ai_mode if payload else None
     db.set_source_status(source_id, "queued", "", ai_mode_override=ai_mode)
     scan_worker.enqueue(source_id)

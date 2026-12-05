@@ -445,3 +445,67 @@ def test_instagram_429_falls_back_to_embed_and_og(tmp_path: Path, monkeypatch):
     assert extracted.description == "The 7 levels of Claude"
     assert len(extracted.image_paths) == 2
     assert extracted.thumbnail_path == "source_88/ig_fb_00.jpg"
+
+
+def test_prefetched_instagram_bypasses_yt_dlp(tmp_path: Path, monkeypatch):
+    import base64
+    from app import config, db as db_mod, main as main_mod, worker as worker_mod
+    from app.extractors import instagram as ig_mod
+
+    test_db = Database(tmp_path / "prefetch_test.db")
+    monkeypatch.setattr(config.settings, "data_dir", tmp_path)
+    monkeypatch.setattr(config.settings, "api_token", "")
+    monkeypatch.setattr(db_mod, "db", test_db)
+    monkeypatch.setattr(main_mod, "db", test_db)
+    monkeypatch.setattr(worker_mod, "db", test_db)
+
+    img_buf = io.BytesIO()
+    Image.new("RGB", (64, 64), color=(238, 96, 85)).save(img_buf, format="JPEG")
+    img_b64 = base64.b64encode(img_buf.getvalue()).decode("ascii")
+
+    embed_html = """
+    <html><body>
+      <span class="UsernameText">itsnextwork</span>
+      <div class="Caption"><a class="CaptionUsername">itsnextwork</a>The 7 levels of Claude</div>
+    </body></html>
+    """
+
+    def boom_ydl(*args, **kwargs):
+        raise AssertionError("yt_dlp should not be called when prefetched payload already succeeded")
+
+    monkeypatch.setattr(ig_mod.yt_dlp, "YoutubeDL", boom_ydl)
+
+    with (
+        patch.object(worker_mod.scan_worker, "enqueue") as mock_enqueue,
+        TestClient(main_mod.app) as client,
+    ):
+        res = client.post(
+            "/sources/share",
+            json={
+                "url": "https://www.instagram.com/p/DfUhNZtgsdu/",
+                "prefetched": {
+                    "embed_html": embed_html,
+                    "images_b64": [img_b64],
+                },
+            },
+        )
+        assert res.status_code == 200
+        sid = res.json()["source"]["id"]
+        assert mock_enqueue.call_count == 1
+
+        extracted = ig_mod.extract_instagram("https://www.instagram.com/p/DfUhNZtgsdu/", sid)
+        assert extracted.error == ""
+        assert extracted.creator == "itsnextwork"
+        assert extracted.description == "The 7 levels of Claude"
+        assert len(extracted.image_paths) == 1
+        assert extracted.thumbnail_path.endswith("ig_pre_00.jpg")
+
+        # Mark failed and verify re-sharing re-queues instead of short-circuiting
+        test_db.set_source_status(sid, "failed", "old 429 error")
+        res2 = client.post(
+            "/sources/share",
+            json={"url": "https://www.instagram.com/p/DfUhNZtgsdu/"},
+        )
+        assert res2.status_code == 200
+        assert res2.json()["deduplicated"] is False
+        assert mock_enqueue.call_count == 2

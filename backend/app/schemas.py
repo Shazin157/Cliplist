@@ -49,14 +49,24 @@ class ExtractionResult(BaseModel):
     items: list[ExtractedItemSchema] = Field(default_factory=list)
 
 
+class PrefetchedMediaSchema(BaseModel):
+    embed_html: str = Field(default="", max_length=1_500_000)
+    title: str = Field(default="", max_length=500)
+    creator: str = Field(default="", max_length=200)
+    caption: str = Field(default="", max_length=10_000)
+    images_b64: list[str] = Field(default_factory=list, max_length=12)
+
+
 class ShareUrlRequest(BaseModel):
     url: str = Field(..., min_length=4, max_length=2048)
     notes: str = Field(default="", max_length=2000)
     ai_mode: Optional[Literal["hybrid", "gemini", "local"]] = None
+    prefetched: Optional[PrefetchedMediaSchema] = None
 
 
 class RescanRequest(BaseModel):
     ai_mode: Optional[Literal["hybrid", "gemini", "local"]] = None
+    prefetched: Optional[PrefetchedMediaSchema] = None
 
 
 class IdeaItemOut(BaseModel):
