@@ -509,3 +509,82 @@ def test_prefetched_instagram_bypasses_yt_dlp(tmp_path: Path, monkeypatch):
         assert res2.status_code == 200
         assert res2.json()["deduplicated"] is False
         assert mock_enqueue.call_count == 2
+
+
+def test_youtube_community_post_extraction_and_404(tmp_path: Path, monkeypatch):
+    import json
+    from app import config
+    from app.extractors import youtube as yt_mod
+
+    monkeypatch.setattr(config.settings, "data_dir", tmp_path)
+
+    def boom_ydl(*args, **kwargs):
+        raise AssertionError("yt_dlp should not be invoked for YouTube community post URLs")
+
+    monkeypatch.setattr(yt_mod.yt_dlp, "YoutubeDL", boom_ydl)
+
+    fake_initial_data = {
+        "contents": {
+            "backstagePostRenderer": {
+                "authorText": {"runs": [{"text": "Marques Brownlee"}]},
+                "contentText": {
+                    "runs": [
+                        {"text": "Vote here: "},
+                        {
+                            "text": "vote.mkbhd.com...",
+                            "navigationEndpoint": {
+                                "urlEndpoint": {"url": "https://www.youtube.com/redirect?q=https%3A%2F%2Fvote.mkbhd.com"}
+                            },
+                        },
+                    ]
+                },
+                "backstageAttachment": {
+                    "backstageImageRenderer": {
+                        "image": {"thumbnails": [{"url": "https://img.example.com/post.jpg"}]}
+                    }
+                },
+            }
+        }
+    }
+    fake_html = f"<html><script>var ytInitialData = {json.dumps(fake_initial_data)};</script></html>"
+
+    img_buf = io.BytesIO()
+    Image.new("RGB", (32, 32), color=(37, 99, 235)).save(img_buf, format="JPEG")
+    img_bytes = img_buf.getvalue()
+
+    class FakeResp:
+        def __init__(self, status_code=200, text="", content=b""):
+            self.status_code = status_code
+            self.text = text
+            self.content = content
+
+    class FakeClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def get(self, url):
+            if "404post" in url:
+                return FakeResp(status_code=404, text="<title>404 Not Found</title>")
+            if "img.example.com" in url:
+                return FakeResp(status_code=200, content=img_bytes)
+            return FakeResp(status_code=200, text=fake_html)
+
+    monkeypatch.setattr(yt_mod.httpx, "Client", FakeClient)
+
+    ok_post = yt_mod.extract_youtube("https://www.youtube.com/post/UgkxX6gkDxQ0KRucvyG7NLui0LhjHp0CLlfZ", 101)
+    assert ok_post.error == ""
+    assert ok_post.content_type == "post"
+    assert ok_post.creator == "Marques Brownlee"
+    assert "https://vote.mkbhd.com" in ok_post.description
+    assert len(ok_post.image_paths) == 1
+    assert ok_post.thumbnail_path.endswith("yt_post_00.jpg")
+
+    missing_post = yt_mod.extract_youtube("https://www.youtube.com/post/404post", 102)
+    assert "404" in missing_post.error
+    assert "screenshots" in missing_post.error.lower()

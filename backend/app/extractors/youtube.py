@@ -156,11 +156,202 @@ def _fetch_youtube_fallback_metadata(video_id: str) -> dict[str, str]:
     return meta
 
 
+def _is_youtube_community_post_url(url: str) -> bool:
+    parsed = urlparse(url)
+    path_lower = parsed.path.lower()
+    if "/post/" in path_lower or path_lower.endswith("/posts"):
+        return True
+    qs = parse_qs(parsed.query)
+    if "lb" in qs and ("/community" in path_lower or "youtube.com" in parsed.netloc.lower()):
+        return True
+    return False
+
+
+def _find_json_renderers(obj, target_key: str) -> list:
+    out: list = []
+    if isinstance(obj, dict):
+        if target_key in obj:
+            out.append(obj[target_key])
+        for v in obj.values():
+            out.extend(_find_json_renderers(v, target_key))
+    elif isinstance(obj, list):
+        for v in obj:
+            out.extend(_find_json_renderers(v, target_key))
+    return out
+
+
+def _extract_youtube_runs_text(runs: list[dict]) -> str:
+    parts: list[str] = []
+    for run in runs:
+        if not isinstance(run, dict):
+            continue
+        txt = run.get("text") or ""
+        nav = run.get("navigationEndpoint") or {}
+        url_ep = nav.get("urlEndpoint") or {}
+        raw_redirect = url_ep.get("url") or ""
+        resolved_url = ""
+        if raw_redirect:
+            qs = parse_qs(urlparse(raw_redirect).query)
+            if "q" in qs and qs["q"]:
+                resolved_url = qs["q"][0]
+        if resolved_url and ("..." in txt or "…" in txt or txt.startswith(("http://", "https://"))):
+            parts.append(resolved_url)
+        else:
+            parts.append(txt)
+    return "".join(parts).strip()
+
+
+def _extract_youtube_community_post(url: str, work_dir: Path) -> ExtractedContent:
+    import html
+    import json
+
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        ),
+        "Accept-Language": "en-US,en;q=0.9",
+    }
+    resp_status = 0
+    page_html = ""
+    try:
+        with httpx.Client(timeout=15.0, follow_redirects=True, headers=headers) as client:
+            resp = client.get(url)
+            resp_status = resp.status_code
+            page_html = resp.text or ""
+    except Exception as exc:
+        return ExtractedContent(
+            platform="youtube",
+            content_type="post",
+            error=f"Could not fetch YouTube Community Post: {exc}",
+        )
+
+    if resp_status == 404 or "<title>404 Not Found</title>" in page_html:
+        return ExtractedContent(
+            platform="youtube",
+            content_type="post",
+            error=(
+                "YouTube Community Post is unavailable (deleted, private, or members-only — YouTube returned 404). "
+                "Tip: If you can view this post in your YouTube app, share screenshots of it into ClipList instead."
+            ),
+        )
+
+    creator = ""
+    description = ""
+    image_urls: list[str] = []
+
+    m_init = re.search(r"var\s+ytInitialData\s*=\s*(\{.*?\});</script>", page_html, re.DOTALL)
+    if m_init:
+        try:
+            init_data = json.loads(m_init.group(1))
+            posts = _find_json_renderers(init_data, "backstagePostRenderer") + _find_json_renderers(
+                init_data, "sharedPostRenderer"
+            )
+            if posts:
+                post = posts[0]
+                creator = _extract_youtube_runs_text(post.get("authorText", {}).get("runs", []))
+                description = _extract_youtube_runs_text(post.get("contentText", {}).get("runs", []))
+
+                att = post.get("backstageAttachment") or {}
+                for im in _find_json_renderers(att, "backstageImageRenderer"):
+                    thumbs = im.get("image", {}).get("thumbnails", [])
+                    if thumbs:
+                        best = (thumbs[-1].get("url") or "").strip()
+                        if best.startswith("//"):
+                            best = f"https:{best}"
+                        if best:
+                            image_urls.append(best)
+
+                for poll in _find_json_renderers(att, "pollRenderer"):
+                    choices = [
+                        _extract_youtube_runs_text(c.get("text", {}).get("runs", []))
+                        for c in poll.get("choices", [])
+                    ]
+                    choices = [c for c in choices if c]
+                    if choices:
+                        description = (description + "\n\nPoll Options:\n- " + "\n- ".join(choices)).strip()
+
+                for vid in _find_json_renderers(att, "videoRenderer"):
+                    vid_id = (vid.get("videoId") or "").strip()
+                    vid_title = _extract_youtube_runs_text(vid.get("title", {}).get("runs", [])) or (
+                        vid.get("title", {}).get("simpleText") or ""
+                    )
+                    if vid_id:
+                        line = f"Linked video: {vid_title} (https://www.youtube.com/watch?v={vid_id})".strip()
+                        description = (description + "\n\n" + line).strip()
+        except Exception:
+            pass
+
+    if not description:
+        m_og_desc = re.search(
+            r'<meta\b[^>]*\b(?:property="og:description"|name="description")\b[^>]*\bcontent="([^"]*)"',
+            page_html,
+            re.IGNORECASE,
+        )
+        if m_og_desc:
+            description = html.unescape(m_og_desc.group(1)).strip()
+
+    if not image_urls:
+        m_og_img = re.search(
+            r'<meta\b[^>]*\bproperty="og:image"\b[^>]*\bcontent="([^"]*)"',
+            page_html,
+            re.IGNORECASE,
+        )
+        if m_og_img:
+            og_img = html.unescape(m_og_img.group(1)).strip()
+            if og_img:
+                image_urls.append(og_img)
+
+    image_urls = list(dict.fromkeys(image_urls))
+    image_paths: list[Path] = []
+    thumb_rel = ""
+    for idx, img_url in enumerate(image_urls[: settings.max_frames]):
+        dest = work_dir / f"yt_post_{idx:02d}.jpg"
+        try:
+            with httpx.Client(timeout=15.0, follow_redirects=True, headers=headers) as client:
+                img_resp = client.get(img_url)
+                if img_resp.status_code == 200 and img_resp.content:
+                    dest.write_bytes(img_resp.content)
+                    image_paths.append(dest)
+                    if not thumb_rel:
+                        thumb_rel = str(dest.relative_to(settings.media_dir)).replace("\\", "/")
+        except Exception:
+            continue
+
+    if not description and not image_paths:
+        return ExtractedContent(
+            platform="youtube",
+            content_type="post",
+            error=(
+                "Could not extract content from this YouTube Community Post. "
+                "Tip: Try sharing screenshots of the post directly into ClipList instead."
+            ),
+        )
+
+    title_preview = description.splitlines()[0].strip()[:120] if description else ""
+    title = title_preview or (f"{creator} on YouTube" if creator else "YouTube Community Post")
+
+    return ExtractedContent(
+        platform="youtube",
+        content_type="post",
+        title=title,
+        creator=creator,
+        description=re.sub(r"\n{3,}", "\n\n", description).strip(),
+        transcript="",
+        thumbnail_path=thumb_rel,
+        image_paths=image_paths,
+    )
+
+
 def extract_youtube(url: str, source_id: int) -> ExtractedContent:
-    is_short = "/shorts/" in url.lower()
-    content_type = "short" if is_short else "video"
     work_dir = settings.media_dir / f"source_{source_id}"
     work_dir.mkdir(parents=True, exist_ok=True)
+
+    if _is_youtube_community_post_url(url):
+        return _extract_youtube_community_post(url, work_dir)
+
+    is_short = "/shorts/" in url.lower()
+    content_type = "short" if is_short else "video"
 
     video_id = extract_youtube_video_id(url)
     canonical_watch_url = f"https://www.youtube.com/watch?v={video_id}" if video_id else url
