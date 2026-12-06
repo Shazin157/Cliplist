@@ -236,6 +236,19 @@ enum class ProcessingMode(
     }
 }
 
+enum class ThemeMode(
+    val key: String,
+    val label: String,
+) {
+    SYSTEM("system", "Auto"),
+    LIGHT("light", "Light"),
+    DARK("dark", "Dark");
+
+    companion object {
+        fun fromKey(key: String?): ThemeMode = entries.firstOrNull { it.key == key } ?: SYSTEM
+    }
+}
+
 @Serializable
 data class HealthResponse(
     val status: String = "ok",

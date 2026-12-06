@@ -317,8 +317,19 @@ body {
 }
 
 .phone-viewport {
-  background: var(--bg);
-  color: var(--text);
+  --m-bg: #f2f5fa;
+  --m-card: #ffffff;
+  --m-card-alt: #e9eff7;
+  --m-border: #dce4ef;
+  --m-text: #0f172a;
+  --m-muted: #64748b;
+  --m-dock-bg: #fdfeff;
+  --m-dock-border: #cbd5e1;
+  --m-dock-sec-bg: #eff3f9;
+  --m-dock-sec-fg: #0f172a;
+  --m-user-bg: #0f172a;
+  background: var(--m-bg);
+  color: var(--m-text);
   border-radius: 26px;
   padding: 12px 12px 10px;
   min-height: 540px;
@@ -327,6 +338,21 @@ body {
   justify-content: space-between;
   gap: 10px;
   text-align: left;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.phone-viewport.is-dark {
+  --m-bg: #0b1120;
+  --m-card: #131c31;
+  --m-card-alt: #1a2540;
+  --m-border: #263352;
+  --m-text: #f1f5f9;
+  --m-muted: #94a3b8;
+  --m-dock-bg: #151e32;
+  --m-dock-border: #334155;
+  --m-dock-sec-bg: #23304d;
+  --m-dock-sec-fg: #f8fafc;
+  --m-user-bg: #23304d;
 }
 
 .m-statusbar {
@@ -335,7 +361,7 @@ body {
   align-items: center;
   font-size: 0.64rem;
   font-weight: 700;
-  color: var(--text);
+  color: var(--m-text);
   opacity: 0.72;
   padding: 0 2px 2px;
 }
@@ -372,13 +398,16 @@ body {
   font-weight: 800;
 }
 
-.m-mode-pill {
-  border: 1px solid var(--border);
+.m-theme-btn {
+  background: var(--m-card);
+  color: var(--m-text);
+  border: 1px solid var(--m-border);
   border-radius: 999px;
-  padding: 5px 10px;
-  font-size: 0.72rem;
+  padding: 4px 9px;
+  font-size: 0.66rem;
   font-weight: 700;
   cursor: pointer;
+  font-family: inherit;
 }
 
 .m-folders {
@@ -388,8 +417,9 @@ body {
 }
 
 .m-folder {
-  background: var(--bg-tint);
-  border: 1px solid var(--border);
+  background: var(--m-card-alt);
+  color: var(--m-text);
+  border: 1px solid var(--m-border);
   border-radius: 10px;
   padding: 6px 10px;
   font-size: 0.72rem;
@@ -399,7 +429,7 @@ body {
 }
 
 .m-folder.active {
-  background: var(--card);
+  background: var(--m-card);
   border: 2px solid var(--coral);
   color: var(--coral);
 }
@@ -411,8 +441,9 @@ body {
 }
 
 .m-card {
-  background: var(--card);
-  border: 1px solid var(--border);
+  background: var(--m-card);
+  color: var(--m-text);
+  border: 1px solid var(--m-border);
   border-radius: 12px;
   overflow: hidden;
   display: flex;
@@ -425,12 +456,12 @@ body {
 }
 
 .m-search {
-  background: var(--card);
-  border: 1px solid var(--border);
+  background: var(--m-card);
+  border: 1px solid var(--m-border);
   border-radius: 10px;
   padding: 6px 9px;
   font-size: 0.7rem;
-  color: var(--muted);
+  color: var(--m-muted);
 }
 
 .m-thumb {
@@ -490,31 +521,42 @@ body {
   margin-top: 2px;
 }
 
-.m-fab-row {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 7px;
+.m-dock {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--m-dock-bg);
+  border: 1px solid var(--m-dock-border);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
 }
 
-.m-fab {
+.m-dock-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--coral);
-  color: #ffffff;
+  height: 30px;
+  padding: 0 6px;
   border: none;
   border-radius: 999px;
-  padding: 6px 12px;
-  font-size: 0.72rem;
+  font-size: 0.66rem;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.1;
   font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
-.m-fab-chat {
-  background: var(--text);
-  cursor: pointer;
+.m-dock-ask {
+  background: var(--coral);
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.m-dock-save {
+  background: var(--m-dock-sec-bg);
+  color: var(--m-dock-sec-fg);
 }
 
 /* AI Chat Mockup */
@@ -523,18 +565,18 @@ body {
   align-items: center;
   gap: 8px;
   padding-bottom: 6px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--m-border);
 }
 
 .c-back-btn {
-  background: var(--card);
-  border: 1px solid var(--border);
+  background: var(--m-card);
+  border: 1px solid var(--m-border);
   border-radius: 999px;
   width: 26px;
   height: 26px;
   font-size: 0.78rem;
   font-weight: 800;
-  color: var(--text);
+  color: var(--m-text);
   cursor: pointer;
 }
 
@@ -558,13 +600,13 @@ body {
 }
 
 .c-prompt-chip {
-  background: var(--card);
-  border: 1px solid var(--border);
+  background: var(--m-card);
+  border: 1px solid var(--m-border);
   border-radius: 999px;
   padding: 4px 8px;
   font-size: 0.62rem;
   font-weight: 600;
-  color: var(--text);
+  color: var(--m-text);
   white-space: nowrap;
   cursor: pointer;
   font-family: inherit;
@@ -585,7 +627,7 @@ body {
 .c-msg-user {
   align-self: flex-end;
   max-width: 84%;
-  background: var(--text);
+  background: var(--m-user-bg);
   color: #ffffff;
   border-radius: 14px 14px 3px 14px;
   padding: 7px 10px;
@@ -596,8 +638,8 @@ body {
 .c-msg-bot {
   align-self: flex-start;
   width: 100%;
-  background: var(--card);
-  border: 1px solid var(--border);
+  background: var(--m-card);
+  border: 1px solid var(--m-border);
   border-radius: 3px 14px 14px 14px;
   padding: 9px 10px;
   display: flex;
@@ -618,12 +660,12 @@ body {
 .c-bot-text {
   font-size: 0.69rem;
   line-height: 1.42;
-  color: var(--text);
+  color: var(--m-text);
 }
 
 .c-bot-text code {
   font-size: 0.64rem;
-  background: var(--bg-tint);
+  background: var(--m-card-alt);
   padding: 1px 4px;
   border-radius: 4px;
 }
@@ -632,8 +674,8 @@ body {
   font-size: 0.55rem;
   font-weight: 800;
   letter-spacing: 0.05em;
-  color: var(--muted);
-  border-top: 1px solid var(--border);
+  color: var(--m-muted);
+  border-top: 1px solid var(--m-border);
   padding-top: 5px;
 }
 
@@ -660,15 +702,15 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  background: var(--card);
-  border: 1px solid var(--border);
+  background: var(--m-card);
+  border: 1px solid var(--m-border);
   border-radius: 999px;
   padding: 5px 5px 5px 10px;
 }
 
 .c-input-placeholder {
   font-size: 0.66rem;
-  color: var(--muted);
+  color: var(--m-muted);
 }
 
 .c-send-btn {
@@ -684,8 +726,9 @@ body {
 }
 
 .d-card {
-  background: var(--card);
-  border: 1px solid var(--border);
+  background: var(--m-card);
+  color: var(--m-text);
+  border: 1px solid var(--m-border);
   border-radius: 12px;
   padding: 9px 10px;
   font-size: 0.75rem;

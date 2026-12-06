@@ -96,22 +96,31 @@ const FOLDERS = ["All", "How-To", "Travel"];
 let activeView = "home";
 let activeFolder = "All";
 let activeClipId = "devops";
-let activeMode = "Auto AI";
+let activeMode = "Auto";
 let activeChatId = "food";
+let demoDark = false;
 
 const screenEl = document.getElementById("phone-screen");
 const tabs = document.querySelectorAll(".demo-tab");
 
 function renderPhone() {
   if (!screenEl) return;
+  screenEl.classList.toggle("is-dark", demoDark);
 
   if (activeView === "home") {
-    const modeStyle = {
-      "Auto AI": { icon: "✦", bg: "#DCFCE7", color: "#15803D" },
-      "Laptop": { icon: "💻", bg: "#E0ECFF", color: "#1D4ED8" },
-      "Cloud": { icon: "☁", bg: "#E0ECFF", color: "#1D4ED8" },
-      "Phone AI": { icon: "📱", bg: "#FEECEB", color: "#E14D43" },
-    }[activeMode] || { icon: "✦", bg: "#DCFCE7", color: "#15803D" };
+    const modeStyle = demoDark
+      ? {
+          Auto: { icon: "✦", bg: "#113524", color: "#4ADE80" },
+          Phone: { icon: "📱", bg: "#3B1A1E", color: "#F87171" },
+          Laptop: { icon: "💻", bg: "#172554", color: "#60A5FA" },
+          Cloud: { icon: "☁", bg: "#172554", color: "#60A5FA" },
+        }[activeMode]
+      : {
+          Auto: { icon: "✦", bg: "#DCFCE7", color: "#15803D" },
+          Phone: { icon: "📱", bg: "#FEECEB", color: "#E14D43" },
+          Laptop: { icon: "💻", bg: "#E0ECFF", color: "#1D4ED8" },
+          Cloud: { icon: "☁", bg: "#E0ECFF", color: "#1D4ED8" },
+        }[activeMode];
 
     const visible = activeFolder === "All" ? CLIPS : CLIPS.filter((c) => c.folder === activeFolder);
 
@@ -121,10 +130,10 @@ function renderPhone() {
         <div class="m-header">
           <div>
             <div class="m-title">My ClipList</div>
-            <div style="font-size:0.62rem;color:var(--muted);">14 saved • On-Device Offline</div>
+            <div style="font-size:0.62rem;color:var(--m-muted);">14 saved • ${activeMode} Mode</div>
           </div>
-          <button class="m-mode-pill" style="background:${modeStyle.bg};color:${modeStyle.color};" onclick="cycleDemoMode()">
-            ${modeStyle.icon} ${activeMode}
+          <button class="m-theme-btn" onclick="toggleDemoTheme()" title="Toggle Light / Dark Mode" aria-label="Toggle Light or Dark Mode">
+            ${demoDark ? "☀ Light" : "🌙 Dark"}
           </button>
         </div>
         <div class="m-search">🔍 Search points, folders &amp; links...</div>
@@ -150,9 +159,16 @@ function renderPhone() {
         </div>
       </div>
       <div>
-        <div class="m-fab-row">
-          <button class="m-fab m-fab-chat" onclick="openDemoChat()">✦ Ask AI</button>
-          <span class="m-fab">+ Save Link</span>
+        <div class="m-dock">
+          <button class="m-dock-btn" style="background:${modeStyle.bg};color:${modeStyle.color};" onclick="cycleDemoMode()">
+            ${modeStyle.icon} ${activeMode}
+          </button>
+          <button class="m-dock-btn m-dock-ask" onclick="openDemoChat()">
+            ✦ Ask AI
+          </button>
+          <button class="m-dock-btn m-dock-save">
+            + Save
+          </button>
         </div>
         <div class="phone-gesture-bar"></div>
       </div>
@@ -244,8 +260,9 @@ window.openDemoClip = (id) => { activeClipId = id; setActiveTab("detail"); };
 window.openDemoChat = () => { setActiveTab("chat"); };
 window.selectDemoChat = (id) => { activeChatId = id; renderPhone(); };
 window.backToDemoHome = () => { setActiveTab("home"); };
+window.toggleDemoTheme = () => { demoDark = !demoDark; renderPhone(); };
 window.cycleDemoMode = () => {
-  const order = ["Auto AI", "Laptop", "Cloud", "Phone AI"];
+  const order = ["Auto", "Phone", "Laptop", "Cloud"];
   activeMode = order[(order.indexOf(activeMode) + 1) % order.length];
   renderPhone();
 };

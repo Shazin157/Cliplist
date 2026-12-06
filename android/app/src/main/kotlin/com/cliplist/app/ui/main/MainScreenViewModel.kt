@@ -82,6 +82,42 @@ class MainScreenViewModel(application: Application) : AndroidViewModel(applicati
         _uiState.update { it.copy(bannerMessage = "") }
     }
 
+    fun cycleProcessingMode() {
+        val order = listOf(
+            ProcessingMode.AUTO_HYBRID,
+            ProcessingMode.PHONE_ONLY,
+            ProcessingMode.LAPTOP,
+            ProcessingMode.CLOUD,
+        )
+        val cur = repo.settingsStore.getProcessingMode()
+        val next = order[(order.indexOf(cur) + 1).mod(order.size)]
+        repo.settingsStore.setProcessingMode(next)
+        val note = when (next) {
+            ProcessingMode.AUTO_HYBRID -> "AI Mode: Auto (Laptop → Cloud → Phone)"
+            ProcessingMode.PHONE_ONLY -> "AI Mode: Phone-Only Offline"
+            ProcessingMode.LAPTOP -> if (repo.settingsStore.getLaptopUrl().isBlank()) {
+                "AI Mode: Laptop (set URL in Settings)"
+            } else {
+                "AI Mode: Laptop Wi-Fi Server"
+            }
+            ProcessingMode.CLOUD -> if (repo.settingsStore.getCloudUrl().isBlank()) {
+                "AI Mode: Cloud (set URL in Settings)"
+            } else {
+                "AI Mode: Cloud Server"
+            }
+        }
+        _uiState.update {
+            it.copy(
+                processingMode = next,
+                bannerMessage = note,
+                showModelSetupBanner = next == ProcessingMode.PHONE_ONLY &&
+                    !it.hasOfflineLlmReady &&
+                    it.selectedBrainTier != LocalBrainTier.INSTANT_PARSER &&
+                    !repo.settingsStore.hasDismissedModelBanner(),
+            )
+        }
+    }
+
     fun syncPrefsAndReload() {
         _uiState.update {
             it.copy(

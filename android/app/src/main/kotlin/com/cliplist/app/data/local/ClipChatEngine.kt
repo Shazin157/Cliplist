@@ -1,6 +1,8 @@
 package com.cliplist.app.data.local
 
 import com.cliplist.app.data.SourceDetail
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 
 data class ChatSourceCitation(
     val localId: Long,
@@ -54,12 +56,12 @@ class ClipChatEngine {
             )
         }
 
-        val relevant = selectRelevantClips(cleanQuery, allClips, maxClips = 5)
+        val relevant = selectRelevantClips(cleanQuery, allClips, maxClips = 3)
         val citations = relevant.map { it.toCitation() }
 
         if (brainProvider != null) {
             val systemPrompt =
-                "You are ClipList AI, an on-device assistant that answers questions using ONLY the user's saved videos, Reels, Shorts, extracted key points, links, captions, transcripts, and notes provided in the context. Cite clip titles clearly. Be concise and practical. Never invent links or facts not present in the context."
+                "You are ClipList AI. Answer concisely in 2-5 bullet points using ONLY the saved clips below. Cite clip titles and saved links directly. Never invent facts."
             val userPrompt = buildPromptWithContext(cleanQuery, allClips, relevant, recentTurns)
             val llmReply = runCatching { brainProvider.generateReply(systemPrompt, userPrompt) }.getOrNull()?.trim()
             if (!llmReply.isNullOrBlank()) {
@@ -79,6 +81,60 @@ class ClipChatEngine {
             usedBrainLabel = "Smart Search",
             isFallbackMode = true,
         )
+    }
+
+    /**
+     * Streams live partial answers when the active [LocalBrainProvider] supports token streaming,
+     * falling back cleanly to one-shot generation or deterministic Smart Search.
+     */
+    fun streamAnswer(
+        query: String,
+        allClips: List<SourceDetail>,
+        recentTurns: List<ChatTurn>,
+        brainProvider: LocalBrainProvider?,
+    ): Flow<ClipChatAnswer> = flow {
+        val cleanQuery = query.trim()
+        if (allClips.isEmpty()) {
+            emit(
+                ClipChatAnswer(
+                    reply = "You have not saved any Reels, Shorts, or links yet. Share a video into ClipList first, then ask me anything about your saved library.",
+                    citedSources = emptyList(),
+                    usedBrainLabel = friendlyBrainName(brainProvider?.label),
+                    isFallbackMode = brainProvider == null,
+                ),
+            )
+            return@flow
+        }
+
+        val relevant = selectRelevantClips(cleanQuery, allClips, maxClips = 3)
+        val citations = relevant.map { it.toCitation() }
+        val systemPrompt =
+            "You are ClipList AI. Answer concisely in 2-5 bullet points using ONLY the saved clips below. Cite clip titles and saved links directly. Never invent facts."
+        val userPrompt = buildPromptWithContext(cleanQuery, allClips, relevant, recentTurns)
+
+        val stream = brainProvider?.generateReplyStream(systemPrompt, userPrompt)
+        if (stream != null) {
+            var emittedAny = false
+            val friendly = friendlyBrainName(brainProvider.label)
+            runCatching {
+                stream.collect { partial ->
+                    if (partial.isNotBlank()) {
+                        emittedAny = true
+                        emit(
+                            ClipChatAnswer(
+                                reply = partial,
+                                citedSources = citations,
+                                usedBrainLabel = friendly,
+                                isFallbackMode = false,
+                            ),
+                        )
+                    }
+                }
+            }
+            if (emittedAny) return@flow
+        }
+
+        emit(answerQuestion(cleanQuery, allClips, recentTurns, brainProvider))
     }
 
     fun selectRelevantClips(
@@ -142,42 +198,33 @@ class ClipChatEngine {
         val catCounts = allClips.groupingBy { it.category.ifBlank { "Other" } }.eachCount()
         val catSummary = catCounts.entries
             .sortedByDescending { it.value }
+            .take(5)
             .joinToString(", ") { "${it.key}: ${it.value}" }
-        sb.appendLine("LIBRARY OVERVIEW: ${allClips.size} total saved clips ($catSummary).")
+        sb.appendLine("LIBRARY: ${allClips.size} saved ($catSummary)")
+        sb.appendLine("MATCHED CLIPS:")
 
-        val otherTitles = allClips
-            .filter { c -> selectedClips.none { it.localId == c.localId } }
-            .take(12)
-            .mapNotNull { it.title.takeIf { t -> t.isNotBlank() }?.take(48) }
-        if (otherTitles.isNotEmpty()) {
-            sb.appendLine("OTHER SAVED TITLES: ${otherTitles.joinToString(" | ")}")
-        }
-        sb.appendLine()
-        sb.appendLine("DETAILED CONTEXT FOR RELEVANT SAVED CLIPS:")
-
-        var contextBudget = 2400
+        var contextBudget = 1100
         selectedClips.forEachIndexed { idx, clip ->
             val block = formatClipBlock(idx + 1, clip)
-            if (contextBudget > 180 || idx == 0) {
-                val trimmed = block.take(contextBudget.coerceAtLeast(320))
+            if (contextBudget > 160 || idx == 0) {
+                val trimmed = block.take(contextBudget.coerceAtLeast(260))
                 sb.appendLine(trimmed)
                 sb.appendLine()
                 contextBudget -= trimmed.length
             }
         }
 
-        val history = recentTurns.takeLast(4)
+        val history = recentTurns.takeLast(2)
         if (history.isNotEmpty()) {
-            sb.appendLine("RECENT CHAT:")
+            sb.appendLine("CHAT:")
             history.forEach { turn ->
-                val who = if (turn.isUser) "User" else "Assistant"
-                sb.appendLine("$who: ${turn.text.take(260)}")
+                val who = if (turn.isUser) "U" else "A"
+                sb.appendLine("$who: ${turn.text.take(140)}")
             }
-            sb.appendLine()
         }
 
-        sb.appendLine("USER QUESTION: $query")
-        sb.appendLine("Answer clearly and concisely based on the saved clips above:")
+        sb.appendLine("Q: $query")
+        sb.append("A:")
         return sb.toString()
     }
 

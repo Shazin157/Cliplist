@@ -7,6 +7,8 @@ import com.cliplist.app.data.local.ClipChatEngine
 import com.cliplist.app.data.local.ExtractedContent
 import com.cliplist.app.data.local.LocalBrainProvider
 import com.cliplist.app.data.local.OnDeviceAiExtractor
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -165,5 +167,40 @@ class MainScreenViewModelTest {
         assertTrue(answer.isFallbackMode)
         assertTrue(answer.reply.contains("Kyoto Matcha Cafes"))
         assertEquals(5L, answer.citedSources.first().localId)
+    }
+
+    @Test
+    fun clipChatEngine_streamsIncrementalLlmChunks() = runTest {
+        val clips = listOf(
+            SourceDetail(
+                id = 9L,
+                localId = 9L,
+                url = "https://youtube.com/shorts/fast1",
+                normalizedUrl = "https://youtube.com/shorts/fast1",
+                platform = "youtube",
+                contentType = "short",
+                title = "Fast Local AI Tips",
+                summary = "Use GPU delegate and token streaming.",
+                category = "Tools & Apps",
+                status = "completed",
+            ),
+        )
+        val streamingBrain = object : LocalBrainProvider {
+            override val label: String = "phone:gemma4"
+            override suspend fun generateStructuredJson(prompt: String): String? = null
+            override fun generateReplyStream(systemPrompt: String, userPrompt: String) =
+                flowOf("Use GPU delegate ", "Use GPU delegate and token streaming.")
+        }
+        val chunks = ClipChatEngine().streamAnswer(
+            query = "How to speed up local AI?",
+            allClips = clips,
+            recentTurns = emptyList(),
+            brainProvider = streamingBrain,
+        ).toList()
+
+        assertEquals(2, chunks.size)
+        assertEquals("Gemma 4 E2B", chunks.last().usedBrainLabel)
+        assertTrue(chunks.last().reply.contains("token streaming"))
+        assertEquals(9L, chunks.last().citedSources.first().localId)
     }
 }

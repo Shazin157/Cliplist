@@ -439,7 +439,7 @@ private fun ChatMessageBubble(
     ) {
         if (message.isUser) {
             Surface(
-                color = NordicColors.TextPrimary,
+                color = NordicColors.UserBubble,
                 shape = RoundedCornerShape(18.dp, 18.dp, 4.dp, 18.dp),
                 modifier = Modifier.widthIn(max = 300.dp),
             ) {

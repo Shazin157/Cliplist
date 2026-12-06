@@ -1,9 +1,14 @@
 package com.cliplist.app.data
 
 import android.content.Context
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 class SettingsStore(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("cliplist_prefs", Context.MODE_PRIVATE)
+    private val _themeModeFlow = MutableStateFlow(getThemeMode())
+    val themeModeFlow: StateFlow<ThemeMode> = _themeModeFlow.asStateFlow()
 
     fun getProcessingMode(): ProcessingMode =
         ProcessingMode.fromKey(prefs.getString(KEY_PROCESSING_MODE, ProcessingMode.PHONE_ONLY.key))
@@ -61,6 +66,14 @@ class SettingsStore(context: Context) {
         prefs.edit().putString(KEY_VOICE_LANG, lang.trim().ifBlank { "auto" }).apply()
     }
 
+    fun getThemeMode(): ThemeMode =
+        ThemeMode.fromKey(prefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.key))
+
+    fun setThemeMode(mode: ThemeMode) {
+        prefs.edit().putString(KEY_THEME_MODE, mode.key).apply()
+        _themeModeFlow.value = mode
+    }
+
     fun hasDismissedModelBanner(): Boolean =
         prefs.getBoolean(KEY_DISMISSED_MODEL_BANNER, false)
 
@@ -77,6 +90,7 @@ class SettingsStore(context: Context) {
         private const val KEY_BRAIN_TIER = "local_brain_tier"
         private const val KEY_VOICE_TIER = "local_voice_tier"
         private const val KEY_VOICE_LANG = "local_voice_lang"
+        private const val KEY_THEME_MODE = "app_theme_mode"
         private const val KEY_DISMISSED_MODEL_BANNER = "dismissed_model_banner"
 
         fun normalizeBaseUrl(raw: String): String {

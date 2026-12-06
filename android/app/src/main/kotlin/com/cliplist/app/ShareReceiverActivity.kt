@@ -48,6 +48,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cliplist.app.data.ClipListRepository
 import com.cliplist.app.data.ShareSubmitOutcome
 import com.cliplist.app.ui.theme.ClipListTheme
@@ -63,7 +65,8 @@ class ShareReceiverActivity : ComponentActivity() {
         val repo = ClipListRepository.get(this)
 
         setContent {
-            ClipListTheme {
+            val themeMode by repo.settingsStore.themeModeFlow.collectAsStateWithLifecycle()
+            ClipListTheme(themeMode = themeMode) {
                 ShareOverlayScreen(
                     sharedText = sharedText,
                     sharedImages = sharedImages,

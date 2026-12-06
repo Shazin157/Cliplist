@@ -2,6 +2,7 @@ package com.cliplist.app.data.local
 
 import com.cliplist.app.data.ExtractedLink
 import com.cliplist.app.data.IdeaItemDraft
+import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -25,6 +26,7 @@ interface LocalBrainProvider {
     val lastError: String? get() = null
     suspend fun generateStructuredJson(prompt: String): String?
     suspend fun generateReply(systemPrompt: String, userPrompt: String): String? = null
+    fun generateReplyStream(systemPrompt: String, userPrompt: String): Flow<String>? = null
 }
 
 class OnDeviceAiExtractor {

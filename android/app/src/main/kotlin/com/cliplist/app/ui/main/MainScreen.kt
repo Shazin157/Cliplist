@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -49,7 +50,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -136,28 +137,14 @@ fun MainScreen(
 
     Scaffold(
         containerColor = NordicColors.Background,
+        floatingActionButtonPosition = FabPosition.Center,
         floatingActionButton = {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                ExtendedFloatingActionButton(
-                    onClick = onOpenChat,
-                    containerColor = NordicColors.TextPrimary,
-                    contentColor = Color.White,
-                    shape = RoundedCornerShape(999.dp),
-                    icon = { Icon(Icons.Default.AutoAwesome, contentDescription = null) },
-                    text = { Text("Ask AI", fontWeight = FontWeight.Bold) },
-                )
-                ExtendedFloatingActionButton(
-                    onClick = { showAddDialog = true },
-                    containerColor = NordicColors.CoralPrimary,
-                    contentColor = Color.White,
-                    shape = RoundedCornerShape(999.dp),
-                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                    text = { Text("Save Link", fontWeight = FontWeight.Bold) },
-                )
-            }
+            Android17FloatingDock(
+                mode = state.processingMode,
+                onCycleMode = { viewModel.cycleProcessingMode() },
+                onOpenChat = onOpenChat,
+                onSaveClick = { showAddDialog = true },
+            )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
@@ -218,11 +205,6 @@ fun MainScreen(
                             }
                         }
                     }
-                    LocalAiPill(
-                        mode = state.processingMode,
-                        tier = state.selectedBrainTier,
-                        onClick = onOpenSettings,
-                    )
                     Surface(
                         color = NordicColors.Card,
                         shape = CircleShape,
@@ -439,7 +421,7 @@ fun MainScreen(
                 else -> {
                     LazyVerticalGrid(
                         columns = GridCells.Fixed(2),
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 88.dp),
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 96.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
@@ -473,35 +455,140 @@ fun MainScreen(
 }
 
 @Composable
-private fun LocalAiPill(
+private fun Android17FloatingDock(
     mode: ProcessingMode,
-    tier: LocalBrainTier,
-    onClick: () -> Unit,
+    onCycleMode: () -> Unit,
+    onOpenChat: () -> Unit,
+    onSaveClick: () -> Unit,
 ) {
-    val label = if (mode == ProcessingMode.PHONE_ONLY) tier.badge else mode.badge
-    val pillBg = if (mode == ProcessingMode.PHONE_ONLY) NordicColors.OfflineBg else NordicColors.CobaltSoft
-    val pillFg = if (mode == ProcessingMode.PHONE_ONLY) NordicColors.OfflineText else NordicColors.CobaltSecondary
-    val icon = when (mode) {
-        ProcessingMode.LAPTOP -> Icons.Default.Laptop
-        ProcessingMode.CLOUD -> Icons.Default.Cloud
-        else -> Icons.Default.AutoAwesome
+    val (modeLabel, modeBg, modeFg, modeIcon) = when (mode) {
+        ProcessingMode.AUTO_HYBRID -> Quad(
+            "Auto",
+            NordicColors.OfflineBg,
+            NordicColors.OfflineText,
+            Icons.Default.AutoAwesome,
+        )
+        ProcessingMode.PHONE_ONLY -> Quad(
+            "Phone",
+            NordicColors.CoralSoft,
+            NordicColors.CoralPrimary,
+            Icons.Default.AutoAwesome,
+        )
+        ProcessingMode.LAPTOP -> Quad(
+            "Laptop",
+            NordicColors.CobaltSoft,
+            NordicColors.CobaltSecondary,
+            Icons.Default.Laptop,
+        )
+        ProcessingMode.CLOUD -> Quad(
+            "Cloud",
+            NordicColors.CobaltSoft,
+            NordicColors.CobaltSecondary,
+            Icons.Default.Cloud,
+        )
     }
+
     Surface(
-        color = pillBg,
+        color = NordicColors.DockBg,
         shape = RoundedCornerShape(999.dp),
-        border = BorderStroke(1.dp, NordicColors.Border),
-        modifier = Modifier.clickable(onClick = onClick),
+        shadowElevation = 10.dp,
+        border = BorderStroke(1.dp, NordicColors.DockBorder),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
-            Icon(icon, contentDescription = null, tint = pillFg, modifier = Modifier.size(14.dp))
-            Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = pillFg)
+            // Left 1/3: Cycle AI processing mode
+            Surface(
+                color = modeBg,
+                shape = RoundedCornerShape(999.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(42.dp)
+                    .clickable(onClick = onCycleMode),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Icon(modeIcon, contentDescription = null, tint = modeFg, modifier = Modifier.size(15.dp))
+                    Spacer(modifier = Modifier.size(5.dp))
+                    Text(
+                        text = modeLabel,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = modeFg,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+
+            // Middle 1/3: Ask AI Chatbot
+            Surface(
+                color = NordicColors.CoralPrimary,
+                shape = RoundedCornerShape(999.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(42.dp)
+                    .clickable(onClick = onOpenChat),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
+                    Spacer(modifier = Modifier.size(5.dp))
+                    Text(
+                        text = "Ask AI",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+
+            // Right 1/3: Save link or screenshot
+            Surface(
+                color = NordicColors.DockSecondaryBg,
+                shape = RoundedCornerShape(999.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(42.dp)
+                    .clickable(onClick = onSaveClick),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = null, tint = NordicColors.DockSecondaryFg, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.size(4.dp))
+                    Text(
+                        text = "Save",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = NordicColors.DockSecondaryFg,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
         }
     }
 }
+
+private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
 
 @Composable
 private fun GridSourceCard(
@@ -562,7 +649,7 @@ private fun GridSourceCard(
                     else -> source.platform.uppercase()
                 }
                 Surface(
-                    color = NordicColors.TextPrimary.copy(alpha = 0.84f),
+                    color = Color(0xFF0F172A).copy(alpha = 0.84f),
                     shape = RoundedCornerShape(6.dp),
                     modifier = Modifier
                         .align(Alignment.TopStart)

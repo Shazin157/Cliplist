@@ -55,6 +55,9 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         refreshLibrary()
+        viewModelScope.launch(Dispatchers.IO) {
+            (obtainWarmProvider() as? LiteRtLmBrainProvider)?.warmUp()
+        }
     }
 
     fun refreshLibrary() {
@@ -97,7 +100,8 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             isUser = true,
             text = text,
         )
-        val priorTurns = _uiState.value.messages.takeLast(6).map {
+        val botMsgId = idGen.getAndIncrement()
+        val priorTurns = _uiState.value.messages.takeLast(4).map {
             ChatTurn(isUser = it.isUser, text = it.text)
         }
 
@@ -110,32 +114,38 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         viewModelScope.launch {
-            val answer = withContext(Dispatchers.IO) {
-                val freshClips = repo.getAllDetailsForChat(limit = 80)
-                cachedClips = freshClips
-                val provider = obtainWarmProvider()
-                chatEngine.answerQuestion(
-                    query = text,
-                    allClips = freshClips,
-                    recentTurns = priorTurns,
-                    brainProvider = provider,
-                )
+            val freshClips = withContext(Dispatchers.IO) {
+                repo.getAllDetailsForChat(limit = 80).also { cachedClips = it }
             }
-            val botMsg = UiChatMessage(
-                id = idGen.getAndIncrement(),
-                isUser = false,
-                text = answer.reply,
-                citations = answer.citedSources,
-                brainLabel = answer.usedBrainLabel,
-                isFallback = answer.isFallbackMode,
-            )
-            _uiState.update {
-                it.copy(
-                    messages = it.messages + botMsg,
-                    isGenerating = false,
-                    totalClips = cachedClips.size,
+            val provider = withContext(Dispatchers.IO) { obtainWarmProvider() }
+            chatEngine.streamAnswer(
+                query = text,
+                allClips = freshClips,
+                recentTurns = priorTurns,
+                brainProvider = provider,
+            ).collect { partial ->
+                val streamMsg = UiChatMessage(
+                    id = botMsgId,
+                    isUser = false,
+                    text = partial.reply,
+                    citations = partial.citedSources,
+                    brainLabel = partial.usedBrainLabel,
+                    isFallback = partial.isFallbackMode,
                 )
+                _uiState.update { cur ->
+                    val hasExisting = cur.messages.any { it.id == botMsgId }
+                    val updatedList = if (hasExisting) {
+                        cur.messages.map { if (it.id == botMsgId) streamMsg else it }
+                    } else {
+                        cur.messages + streamMsg
+                    }
+                    cur.copy(
+                        messages = updatedList,
+                        totalClips = freshClips.size,
+                    )
+                }
             }
+            _uiState.update { it.copy(isGenerating = false) }
         }
     }
 

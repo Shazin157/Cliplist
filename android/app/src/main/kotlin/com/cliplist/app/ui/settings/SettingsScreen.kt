@@ -62,6 +62,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cliplist.app.data.ClipListRepository
 import com.cliplist.app.data.LocalBrainTier
 import com.cliplist.app.data.ProcessingMode
+import com.cliplist.app.data.ThemeMode
 import com.cliplist.app.data.VoiceModelTier
 import com.cliplist.app.ui.theme.NordicColors
 import com.google.mlkit.genai.common.FeatureStatus
@@ -91,6 +92,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     }
 
     var selectedMode by remember { mutableStateOf(repo.settingsStore.getProcessingMode()) }
+    val selectedTheme by repo.settingsStore.themeModeFlow.collectAsStateWithLifecycle()
     var laptopUrl by remember { mutableStateOf(repo.settingsStore.getLaptopUrl()) }
     var laptopKey by remember { mutableStateOf(repo.settingsStore.getLaptopApiKey()) }
     var cloudUrl by remember { mutableStateOf(repo.settingsStore.getCloudUrl()) }
@@ -195,6 +197,36 @@ fun SettingsScreen(onBack: () -> Unit) {
                         }
                         if (rescanStatus.isNotBlank()) {
                             Text(rescanStatus, style = MaterialTheme.typography.labelSmall, color = NordicColors.CobaltSecondary)
+                        }
+                    }
+                }
+            }
+
+            Card(
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = NordicColors.Card),
+                border = BorderStroke(1.dp, NordicColors.Border),
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text("Appearance", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text(
+                        "Switch between Auto (System), Light, or Dark theme (also updates the floating Home dock).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = NordicColors.TextMuted,
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        ThemeMode.entries.forEach { mode ->
+                            FilterChip(
+                                selected = selectedTheme == mode,
+                                onClick = { repo.settingsStore.setThemeMode(mode) },
+                                label = { Text(mode.label, fontWeight = FontWeight.SemiBold) },
+                            )
                         }
                     }
                 }
