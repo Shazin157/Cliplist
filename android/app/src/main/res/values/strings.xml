@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">ClipList</string>
+    <string name="share_activity_label">Save to ClipList</string>
+</resources>
