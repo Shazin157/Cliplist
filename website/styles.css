@@ -493,15 +493,194 @@ body {
 .m-fab-row {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  gap: 7px;
 }
 
 .m-fab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: var(--coral);
   color: #ffffff;
+  border: none;
   border-radius: 999px;
   padding: 6px 12px;
   font-size: 0.72rem;
   font-weight: 700;
+  line-height: 1.2;
+  font-family: inherit;
+}
+
+.m-fab-chat {
+  background: var(--text);
+  cursor: pointer;
+}
+
+/* AI Chat Mockup */
+.c-topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.c-back-btn {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  width: 26px;
+  height: 26px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.c-top-title {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 0.94rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.c-top-sub {
+  font-size: 0.61rem;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.c-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.c-prompt-chip {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.c-prompt-chip.active {
+  background: var(--coral-soft);
+  border-color: rgba(225, 77, 67, 0.45);
+  color: var(--coral);
+}
+
+.c-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.c-msg-user {
+  align-self: flex-end;
+  max-width: 84%;
+  background: var(--text);
+  color: #ffffff;
+  border-radius: 14px 14px 3px 14px;
+  padding: 7px 10px;
+  font-size: 0.7rem;
+  line-height: 1.35;
+}
+
+.c-msg-bot {
+  align-self: flex-start;
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 3px 14px 14px 14px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.c-brain-pill {
+  align-self: flex-start;
+  background: var(--green-bg);
+  color: var(--green);
+  font-size: 0.58rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+.c-bot-text {
+  font-size: 0.69rem;
+  line-height: 1.42;
+  color: var(--text);
+}
+
+.c-bot-text code {
+  font-size: 0.64rem;
+  background: var(--bg-tint);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.c-cite-label {
+  font-size: 0.55rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+  padding-top: 5px;
+}
+
+.c-cite-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.c-cite-chip {
+  background: #e0ecff;
+  color: #1d4ed8;
+  border: 1px solid rgba(29, 78, 216, 0.22);
+  border-radius: 8px;
+  padding: 3px 7px;
+  font-size: 0.61rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.c-composer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 5px 5px 10px;
+}
+
+.c-input-placeholder {
+  font-size: 0.66rem;
+  color: var(--muted);
+}
+
+.c-send-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--coral);
+  color: #ffffff;
+  font-size: 0.68rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .d-card {
