@@ -58,12 +58,46 @@ const CLIPS = [
   },
 ];
 
+const CHAT_QA = [
+  {
+    id: "food",
+    chip: "Food spots?",
+    question: "Which ramen spots and cafes did I save?",
+    brain: "Qwen 3 1.7B",
+    answer:
+      "You saved two food guides in Travel:<br>• <strong>Fuunji Ramen</strong> (Shinjuku tsukemen) &amp; <strong>Afuri Ebisu</strong> from <em>Tokyo Ramen Spots</em>.<br>• <strong>Weekenders Coffee</strong> &amp; <strong>Ippodo Tea</strong> from <em>Kyoto Cafe Guide</em>.",
+    cites: [
+      { id: "tokyo", title: "Tokyo Ramen Spots" },
+      { id: "matcha", title: "Kyoto Cafe Guide" },
+    ],
+  },
+  {
+    id: "devops",
+    chip: "DevOps links?",
+    question: "What DevOps links or commands did I save?",
+    brain: "Qwen 3 1.7B",
+    answer:
+      "From <em>DevOps Cheat Sheet</em>:<br>• Link: <strong>roadmap.sh/devops</strong><br>• Highlights: <code>git init</code>, <code>git clone</code>, Linux basics, and <strong>Amazon EC2</strong> cloud servers.",
+    cites: [{ id: "devops", title: "DevOps Cheat Sheet" }],
+  },
+  {
+    id: "tools",
+    chip: "AI tools?",
+    question: "Which offline AI tools did I save?",
+    brain: "Gemma 4 E2B",
+    answer:
+      "In <em>5 Offline AI Apps</em> you saved:<br>• <strong>LiteRT-LM</strong> for local Qwen &amp; Gemma models.<br>• <strong>Sherpa-ONNX</strong> for offline Whisper speech transcription.<br>• Link: <strong>huggingface.co</strong>.",
+    cites: [{ id: "aitools", title: "5 Offline AI Apps" }],
+  },
+];
+
 const FOLDERS = ["All", "How-To", "Travel"];
 
 let activeView = "home";
 let activeFolder = "All";
 let activeClipId = "devops";
 let activeMode = "Auto AI";
+let activeChatId = "food";
 
 const screenEl = document.getElementById("phone-screen");
 const tabs = document.querySelectorAll(".demo-tab");
@@ -116,7 +150,49 @@ function renderPhone() {
         </div>
       </div>
       <div>
-        <div class="m-fab-row"><span class="m-fab">+ Save Link</span></div>
+        <div class="m-fab-row">
+          <button class="m-fab m-fab-chat" onclick="openDemoChat()">✦ Ask AI</button>
+          <span class="m-fab">+ Save Link</span>
+        </div>
+        <div class="phone-gesture-bar"></div>
+      </div>
+    `;
+  } else if (activeView === "chat") {
+    const qa = CHAT_QA.find((q) => q.id === activeChatId) || CHAT_QA[0];
+    screenEl.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="m-statusbar"><span>9:41</span><span>5G • 🔋 98%</span></div>
+        <div class="c-topbar">
+          <button class="c-back-btn" onclick="backToDemoHome()" aria-label="Back to Home">←</button>
+          <div>
+            <div class="c-top-title">ClipList AI Chat</div>
+            <div class="c-top-sub">14 saved clips • ${qa.brain}</div>
+          </div>
+        </div>
+        <div class="c-prompts">
+          ${CHAT_QA.map((q) => `
+            <button class="c-prompt-chip ${q.id === qa.id ? "active" : ""}" onclick="selectDemoChat('${q.id}')">${q.chip}</button>
+          `).join("")}
+        </div>
+        <div class="c-thread">
+          <div class="c-msg-user">${qa.question}</div>
+          <div class="c-msg-bot">
+            <span class="c-brain-pill">${qa.brain}</span>
+            <div class="c-bot-text">${qa.answer}</div>
+            <div class="c-cite-label">REFERENCED CLIPS</div>
+            <div class="c-cite-row">
+              ${qa.cites.map((cite) => `
+                <button class="c-cite-chip" onclick="openDemoClip('${cite.id}')">▶ ${cite.title}</button>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="c-composer">
+          <span class="c-input-placeholder">Ask about your saved Reels...</span>
+          <span class="c-send-btn">➤</span>
+        </div>
         <div class="phone-gesture-bar"></div>
       </div>
     `;
@@ -165,6 +241,8 @@ function setActiveTab(view) {
 
 window.selectDemoFolder = (key) => { activeFolder = key; renderPhone(); };
 window.openDemoClip = (id) => { activeClipId = id; setActiveTab("detail"); };
+window.openDemoChat = () => { setActiveTab("chat"); };
+window.selectDemoChat = (id) => { activeChatId = id; renderPhone(); };
 window.backToDemoHome = () => { setActiveTab("home"); };
 window.cycleDemoMode = () => {
   const order = ["Auto AI", "Laptop", "Cloud", "Phone AI"];
