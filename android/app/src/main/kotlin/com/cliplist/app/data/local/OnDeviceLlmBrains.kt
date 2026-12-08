@@ -81,7 +81,7 @@ class LiteRtLmBrainProvider(
         prompt = userPrompt,
         temperature = 0.45,
         timeoutMs = 90_000L,
-        maxOutputTokens = 220,
+        maxOutputTokens = 360,
         stripThinkTags = true,
     )
 
@@ -98,7 +98,7 @@ class LiteRtLmBrainProvider(
             val conversation = openConversation(engine, systemPrompt, temperature = 0.45)
             try {
                 val acc = StringBuilder()
-                conversation.sendMessageAsync(text = userPrompt, maxOutputToken = 220).collect { chunkMsg ->
+                conversation.sendMessageAsync(text = userPrompt, maxOutputToken = 360).collect { chunkMsg ->
                     val piece = chunkMsg.contents.toString()
                     if (piece.isNotEmpty()) {
                         val current = acc.toString()
@@ -153,7 +153,7 @@ class LiteRtLmBrainProvider(
                 EngineConfig(
                     modelPath = modelFile.absolutePath,
                     backend = backend,
-                    maxNumTokens = 1536,
+                    maxNumTokens = 2048,
                     cacheDir = cacheDir.absolutePath,
                 ),
             )

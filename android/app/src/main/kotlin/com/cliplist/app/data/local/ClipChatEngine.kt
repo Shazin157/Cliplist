@@ -56,12 +56,12 @@ class ClipChatEngine {
             )
         }
 
-        val relevant = selectRelevantClips(cleanQuery, allClips, maxClips = 3)
+        val relevant = selectRelevantClips(cleanQuery, allClips, maxClips = 8)
         val citations = relevant.map { it.toCitation() }
 
         if (brainProvider != null) {
             val systemPrompt =
-                "You are ClipList AI. Answer concisely in 2-5 bullet points using ONLY the saved clips below. Cite clip titles and saved links directly. Never invent facts."
+                "You are ClipList AI. Check BOTH the Full Library Index and the Detailed Clip Blocks below to cover ALL relevant saved clips (not just one or two). Cite clip titles directly and be concise. Never invent facts or links."
             val userPrompt = buildPromptWithContext(cleanQuery, allClips, relevant, recentTurns)
             val llmReply = runCatching { brainProvider.generateReply(systemPrompt, userPrompt) }.getOrNull()?.trim()
             if (!llmReply.isNullOrBlank()) {
@@ -106,10 +106,10 @@ class ClipChatEngine {
             return@flow
         }
 
-        val relevant = selectRelevantClips(cleanQuery, allClips, maxClips = 3)
+        val relevant = selectRelevantClips(cleanQuery, allClips, maxClips = 8)
         val citations = relevant.map { it.toCitation() }
         val systemPrompt =
-            "You are ClipList AI. Answer concisely in 2-5 bullet points using ONLY the saved clips below. Cite clip titles and saved links directly. Never invent facts."
+            "You are ClipList AI. Check BOTH the Full Library Index and the Detailed Clip Blocks below to cover ALL relevant saved clips (not just one or two). Cite clip titles directly and be concise. Never invent facts or links."
         val userPrompt = buildPromptWithContext(cleanQuery, allClips, relevant, recentTurns)
 
         val stream = brainProvider?.generateReplyStream(systemPrompt, userPrompt)
@@ -140,7 +140,7 @@ class ClipChatEngine {
     fun selectRelevantClips(
         query: String,
         allClips: List<SourceDetail>,
-        maxClips: Int = 5,
+        maxClips: Int = 8,
     ): List<SourceDetail> {
         if (allClips.isEmpty()) return emptyList()
         val ready = allClips.filter { it.status == "completed" || it.title.isNotBlank() || it.summary.isNotBlank() }
@@ -154,15 +154,19 @@ class ClipChatEngine {
             qLower.contains("everything") ||
             qLower.contains("what did i save") ||
             qLower.contains("all my") ||
+            qLower.contains("whole") ||
+            qLower.contains("all clips") ||
+            qLower.contains("all videos") ||
+            qLower.contains("library") ||
             qLower.contains("recent")
 
         val scored = ready.mapIndexed { idx, clip ->
-            val score = scoreClip(clip, qLower, keywords, recencyBoost = (ready.size - idx) * 0.25)
+            val score = scoreClip(clip, qLower, keywords, recencyBoost = (ready.size - idx) * 0.2)
             clip to score
         }
 
         val matched = scored
-            .filter { it.second > 1.0 }
+            .filter { it.second > 3.2 }
             .sortedByDescending { it.second }
             .map { it.first }
 
@@ -170,20 +174,18 @@ class ClipChatEngine {
             return matched.take(maxClips)
         }
 
-        // Broad overview or blended top matches + diverse recent clips
+        // Broad overview or fallback: blend matched clips + round-robin across all categories + remaining clips
         val chosen = linkedSetOf<SourceDetail>()
         matched.take(maxClips).forEach { chosen += it }
-        if (chosen.size < maxClips) {
-            // Ensure category diversity first so broad questions see across folders
-            val byCategory = ready.groupBy { it.category }
-            for ((_, group) in byCategory) {
+        val byCategory = ready.groupBy { it.category }.values.map { it.toMutableList() }
+        while (chosen.size < maxClips) {
+            var added = false
+            for (bucket in byCategory) {
                 if (chosen.size >= maxClips) break
-                chosen += group.first()
+                val next = bucket.removeFirstOrNull()
+                if (next != null && chosen.add(next)) added = true
             }
-        }
-        for (clip in ready) {
-            if (chosen.size >= maxClips) break
-            chosen += clip
+            if (!added) break
         }
         return chosen.toList()
     }
@@ -198,19 +200,34 @@ class ClipChatEngine {
         val catCounts = allClips.groupingBy { it.category.ifBlank { "Other" } }.eachCount()
         val catSummary = catCounts.entries
             .sortedByDescending { it.value }
-            .take(5)
             .joinToString(", ") { "${it.key}: ${it.value}" }
-        sb.appendLine("LIBRARY: ${allClips.size} saved ($catSummary)")
-        sb.appendLine("MATCHED CLIPS:")
+        sb.appendLine("LIBRARY OVERVIEW: ${allClips.size} saved clips ($catSummary)")
 
-        var contextBudget = 1100
-        selectedClips.forEachIndexed { idx, clip ->
-            val block = formatClipBlock(idx + 1, clip)
-            if (contextBudget > 160 || idx == 0) {
-                val trimmed = block.take(contextBudget.coerceAtLeast(260))
-                sb.appendLine(trimmed)
+        // Compact 1-line index across ALL saved clips so the LLM never overlooks clips outside detailed blocks
+        sb.appendLine("FULL LIBRARY INDEX (ALL SAVED CLIPS):")
+        var indexBudget = 1100
+        for ((idx, clip) in allClips.take(45).withIndex()) {
+            val title = clip.title.ifBlank { clip.url.ifBlank { "Clip #${clip.localId}" } }.take(46)
+            val cat = clip.category.ifBlank { clip.platform }
+            val topItems = clip.items.take(2).joinToString(", ") { it.title.take(22) }
+            val line = buildString {
+                append("${idx + 1}. $title [$cat]")
+                if (topItems.isNotBlank()) append(": $topItems")
+            }
+            if (indexBudget - line.length < 0 && idx >= 3) break
+            sb.appendLine(line)
+            indexBudget -= (line.length + 1)
+        }
+        sb.appendLine()
+
+        if (selectedClips.isNotEmpty()) {
+            sb.appendLine("DETAILED CLIPS (${selectedClips.size} of ${allClips.size}):")
+            val totalDetailBudget = 2100
+            val perClipBudget = (totalDetailBudget / selectedClips.size).coerceIn(220, 520)
+            selectedClips.forEachIndexed { idx, clip ->
+                val block = formatClipBlock(idx + 1, clip, perClipBudget)
+                sb.appendLine(block)
                 sb.appendLine()
-                contextBudget -= trimmed.length
             }
         }
 
@@ -228,7 +245,7 @@ class ClipChatEngine {
         return sb.toString()
     }
 
-    private fun formatClipBlock(index: Int, clip: SourceDetail): String {
+    private fun formatClipBlock(index: Int, clip: SourceDetail, maxChars: Int): String {
         val title = clip.title.ifBlank { clip.url.ifBlank { "Saved Clip #${clip.localId}" } }
         val kind = buildString {
             append(clip.platform.ifBlank { "link" })
@@ -240,28 +257,28 @@ class ClipChatEngine {
         if (clip.creator.isNotBlank()) sb.append(" by ${clip.creator}")
         sb.appendLine()
         if (clip.summary.isNotBlank()) {
-            sb.appendLine("Summary: ${clip.summary.trim().take(280)}")
+            sb.appendLine("Summary: ${clip.summary.trim().take(180)}")
         }
         if (clip.items.isNotEmpty()) {
-            val itemText = clip.items.take(8).joinToString("; ") { item ->
-                if (item.details.isNotBlank()) "${item.title} (${item.details.take(80)})" else item.title
+            val itemText = clip.items.take(6).joinToString("; ") { item ->
+                if (item.details.isNotBlank()) "${item.title} (${item.details.take(55)})" else item.title
             }
-            sb.appendLine("Key Points: ${itemText.take(420)}")
+            sb.appendLine("Key Points: ${itemText.take(260)}")
         }
         if (clip.links.isNotEmpty()) {
-            val linkText = clip.links.take(5).joinToString(", ") {
+            val linkText = clip.links.take(3).joinToString(", ") {
                 if (it.label.isNotBlank()) "${it.label}: ${it.url}" else it.url
             }
-            sb.appendLine("Links: ${linkText.take(260)}")
+            sb.appendLine("Links: ${linkText.take(160)}")
         }
         if (clip.userNotes.isNotBlank()) {
-            sb.appendLine("Notes: ${clip.userNotes.trim().take(160)}")
+            sb.appendLine("Notes: ${clip.userNotes.trim().take(100)}")
         }
         val speechOrCap = clip.rawTranscript.ifBlank { clip.rawCaption }.trim()
-        if (speechOrCap.isNotBlank()) {
-            sb.appendLine("Excerpt: ${speechOrCap.replace(Regex("""\s+"""), " ").take(260)}")
+        if (speechOrCap.isNotBlank() && sb.length < maxChars - 60) {
+            sb.appendLine("Excerpt: ${speechOrCap.replace(Regex("""\s+"""), " ").take(140)}")
         }
-        return sb.toString().trim()
+        return sb.toString().trim().take(maxChars)
     }
 
     private fun scoreClip(
@@ -294,17 +311,25 @@ class ClipChatEngine {
         }
 
         for (kw in keywords) {
-            if (title.contains(kw)) score += 6.0
-            if (category.contains(kw)) score += 4.5
-            if (tags.contains(kw)) score += 4.5
-            if (items.contains(kw)) score += 4.0
-            if (summary.contains(kw)) score += 3.5
-            if (links.contains(kw)) score += 3.0
-            if (notes.contains(kw)) score += 3.0
+            val stem = stemKeyword(kw)
+            if (title.contains(kw) || title.contains(stem)) score += 6.0
+            if (category.contains(kw) || category.contains(stem)) score += 4.5
+            if (tags.contains(kw) || tags.contains(stem)) score += 4.5
+            if (items.contains(kw) || items.contains(stem)) score += 4.0
+            if (summary.contains(kw) || summary.contains(stem)) score += 3.5
+            if (links.contains(kw) || links.contains(stem)) score += 3.0
+            if (notes.contains(kw) || notes.contains(stem)) score += 3.0
             if (creator.contains(kw) || platform.contains(kw)) score += 2.5
-            if (transcript.contains(kw)) score += 2.0
+            if (transcript.contains(kw) || transcript.contains(stem)) score += 2.0
         }
         return score
+    }
+
+    private fun stemKeyword(word: String): String = when {
+        word.length > 4 && word.endsWith("ies") -> word.dropLast(3) + "y"
+        word.length > 4 && word.endsWith("es") -> word.dropLast(2)
+        word.length > 3 && word.endsWith("s") -> word.dropLast(1)
+        else -> word
     }
 
     private fun tokenizeQuery(qLower: String): List<String> =
@@ -334,16 +359,17 @@ class ClipChatEngine {
                 sb.appendLine("No external links were extracted in those clips yet.")
             }
         } else {
-            sb.appendLine("Found ${relevant.size} matching clip(s) out of ${allClips.size} saved:")
-            relevant.forEach { clip ->
+            val shown = relevant.take(12)
+            sb.appendLine("Showing ${shown.size} clip(s) out of ${allClips.size} saved:")
+            shown.forEach { clip ->
                 val title = clip.title.ifBlank { "Saved Clip #${clip.localId}" }
                 sb.appendLine()
                 sb.appendLine("• $title (${clip.category.ifBlank { clip.platform }})")
                 if (clip.summary.isNotBlank()) {
-                    sb.appendLine("  ${clip.summary.take(180)}")
+                    sb.appendLine("  ${clip.summary.take(140)}")
                 }
-                clip.items.take(4).forEach { item ->
-                    val line = if (item.details.isNotBlank()) "${item.title}: ${item.details.take(80)}" else item.title
+                clip.items.take(3).forEach { item ->
+                    val line = if (item.details.isNotBlank()) "${item.title}: ${item.details.take(65)}" else item.title
                     sb.appendLine("  - $line")
                 }
             }

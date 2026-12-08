@@ -203,4 +203,42 @@ class MainScreenViewModelTest {
         assertTrue(chunks.last().reply.contains("token streaming"))
         assertEquals(9L, chunks.last().citedSources.first().localId)
     }
+
+    @Test
+    fun clipChatEngine_coversAllSavedClipsWithoutDroppingOlderOnes() = runTest {
+        val clips = (1L..8L).map { idx ->
+            SourceDetail(
+                id = idx,
+                localId = idx,
+                url = "https://instagram.com/reel/clip$idx",
+                normalizedUrl = "https://instagram.com/reel/clip$idx",
+                platform = "instagram",
+                contentType = "reel",
+                title = "Saved Reel Topic $idx",
+                summary = "A detailed guide about topic number $idx with long notes ".repeat(4),
+                category = when (idx % 3L) {
+                    0L -> "Tools & Apps"
+                    1L -> "Food & Recipes"
+                    else -> "Places & Travel"
+                },
+                status = "completed",
+                items = listOf(IdeaItem(id = idx * 10, sourceId = idx, title = "Point $idx", details = "Useful detail $idx")),
+            )
+        }
+        val engine = ClipChatEngine()
+        val selected = engine.selectRelevantClips("Summarize everything I saved", clips, maxClips = 8)
+        assertEquals(8, selected.size)
+
+        val prompt = engine.buildPromptWithContext("Summarize everything I saved", clips, selected, emptyList())
+        assertTrue(prompt.contains("FULL LIBRARY INDEX"))
+        for (idx in 1L..8L) {
+            assertTrue("Missing index entry for clip $idx", prompt.contains("Saved Reel Topic $idx"))
+            assertTrue("Missing detailed clip block $idx", prompt.contains("[Clip #$idx]"))
+        }
+
+        // Verify plural query ("tools") matches category/items across all matching clips
+        val toolMatches = engine.selectRelevantClips("What tools did I save?", clips, maxClips = 8)
+        assertTrue(toolMatches.any { it.localId == 3L })
+        assertTrue(toolMatches.any { it.localId == 6L })
+    }
 }

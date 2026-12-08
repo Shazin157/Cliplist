@@ -63,7 +63,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     fun refreshLibrary() {
         viewModelScope.launch {
             val (clips, brainName, llmReady) = withContext(Dispatchers.IO) {
-                val all = repo.getAllDetailsForChat(limit = 80)
+                val all = repo.getAllDetailsForChat(limit = 150)
                 val tier = repo.settingsStore.getSelectedBrainTier()
                 val label = resolveActiveBrainLabel(tier)
                 val ready = label != "Smart Search"
@@ -115,7 +115,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
 
         viewModelScope.launch {
             val freshClips = withContext(Dispatchers.IO) {
-                repo.getAllDetailsForChat(limit = 80).also { cachedClips = it }
+                repo.getAllDetailsForChat(limit = 150).also { cachedClips = it }
             }
             val provider = withContext(Dispatchers.IO) { obtainWarmProvider() }
             chatEngine.streamAnswer(
