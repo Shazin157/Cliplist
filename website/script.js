@@ -1,3 +1,4 @@
+/* ClipList v3 */
 const CLIPS = [
   {
     id: "devops",

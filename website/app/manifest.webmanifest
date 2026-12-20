@@ -1,0 +1,25 @@
+{
+  "name": "ClipList — AI Vault for Reels & Shorts",
+  "short_name": "ClipList",
+  "description": "Save Reels, Shorts & links, turn them into checklists, and chat across your entire saved library.",
+  "start_url": "/app/",
+  "scope": "/app/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0F172A",
+  "theme_color": "#E05A47",
+  "icons": [
+    {
+      "src": "/app/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/app/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

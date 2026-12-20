@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var savedScheme = localStorage.getItem('cliplist.colorScheme');
+      if (savedScheme === 'light' || savedScheme === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch (e) {}
+  </script>
+  <title>ClipList Web — Vault for Reels, Shorts &amp; Links</title>
+  <meta name="description" content="ClipList Web App for iPhone, iPad, and Desktop. Save Reels, Shorts, and links, extract checklists, and ask AI across your whole library.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ClipList">
+  <meta name="theme-color" content="#E05A47">
+  <link rel="manifest" href="/app/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/app/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/app/app.css?v=4">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand-lockup">
+          <a href="/" class="back-home" aria-label="ClipList landing page" title="Back to ClipList website">
+            <svg viewBox="0 0 28 28" width="26" height="26" fill="none" aria-hidden="true">
+              <rect width="28" height="28" rx="8" fill="#E05A47"/>
+              <path d="M8.5 7.5H19.5V21L14 17.5L8.5 21V7.5Z" fill="#FFFFFF"/>
+            </svg>
+          </a>
+          <div>
+            <h1 class="brand-title">My ClipList</h1>
+            <p class="brand-sub" id="libraryStatus">iPhone &amp; Web Vault</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="btnRefreshSync" aria-label="Refresh or sync library" title="Refresh / Sync">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+              <polyline points="21 3 21 9 15 9"/>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="btnSettings" aria-label="Open Settings" title="Settings &amp; iPhone Setup">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="search-row">
+        <label for="searchInput" class="visually-hidden">Search saved clips, summaries, links, or checklist steps</label>
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input id="searchInput" type="search" placeholder="Search titles, tips, tools, or captions…" autocomplete="off" enterkeyhint="search">
+          <button type="button" class="clear-search" id="clearSearchBtn" aria-label="Clear search" hidden>&times;</button>
+        </div>
+      </div>
+
+      <div class="chip-strip" id="categoryChips" role="tablist" aria-label="Filter by folder"></div>
+    </header>
+
+    <main class="main-content" id="mainContent">
+      <section class="ios-install-banner" id="iosInstallBanner" hidden aria-label="Install ClipList on iPhone">
+        <div class="banner-copy">
+          <strong>Add ClipList to your iPhone Home Screen</strong>
+          <p>Tap Safari&rsquo;s <strong>Share</strong> button, then pick <strong>Add to Home Screen</strong>. Or use our Apple Shortcut to save Reels directly from Instagram.</p>
+        </div>
+        <div class="banner-actions">
+          <button type="button" class="btn btn-small btn-secondary" id="btnShowIosGuide">iPhone Guide</button>
+          <button type="button" class="btn btn-small btn-ghost" id="btnDismissIosBanner" aria-label="Dismiss iPhone tip">Dismiss</button>
+        </div>
+      </section>
+
+      <div class="clips-grid" id="clipsGrid" aria-live="polite"></div>
+
+      <section class="empty-state" id="emptyState" hidden>
+        <div class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="44" height="44" fill="none">
+            <rect x="6" y="6" width="36" height="36" rx="12" fill="rgba(224,90,71,0.14)"/>
+            <path d="M17 15H31V33L24 28.5L17 33V15Z" fill="#E05A47"/>
+          </svg>
+        </div>
+        <h2>No clips here yet</h2>
+        <p id="emptyStateText">Tap <strong>+ Save</strong> below to turn any YouTube Short, Instagram Reel, or web article into a searchable checklist.</p>
+        <div class="empty-actions">
+          <button type="button" class="btn btn-coral" id="btnEmptySave">+ Save First Clip</button>
+          <button type="button" class="btn btn-secondary" id="btnLoadSamples">Load Sample Clips</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-dock" aria-label="Primary actions">
+      <div class="dock-container">
+        <button type="button" class="dock-pill dock-engine" id="dockEngineBtn" title="Switch extraction engine">
+          <span class="dock-icon" aria-hidden="true">&#9889;</span>
+          <span class="dock-label" id="dockEngineLabel">Web AI</span>
+        </button>
+        <button type="button" class="dock-pill dock-ai" id="dockAskAiBtn" title="Ask AI across all saved clips">
+          <span class="dock-icon" aria-hidden="true">&#10022;</span>
+          <span class="dock-label">Ask AI</span>
+        </button>
+        <button type="button" class="dock-pill dock-save" id="dockSaveBtn" title="Save link or manual note">
+          <span class="dock-icon" aria-hidden="true">+</span>
+          <span class="dock-label">Save</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Save Link / Note Dialog -->
+  <dialog id="saveDialog" class="sheet-dialog" closedby="any" aria-labelledby="saveDialogTitle">
+    <div class="dialog-header">
+      <h1 id="saveDialogTitle">Save to ClipList</h1>
+      <button type="button" class="icon-btn" data-close-dialog="saveDialog" aria-label="Close save dialog">&times;</button>
+    </div>
+    <form id="saveForm" class="dialog-body">
+      <div class="field-group">
+        <div class="label-row">
+          <label for="saveUrlInput">Reel, Short, or Web URL</label>
+          <button type="button" class="text-btn" id="btnPasteClipboard">Paste</button>
+        </div>
+        <input id="saveUrlInput" type="url" inputmode="url" placeholder="https://www.instagram.com/reel/… or youtube.com/shorts/…" autocomplete="off" autofocus>
+        <p class="field-hint">Leave blank if you want to save a quick text note instead.</p>
+      </div>
+
+      <div class="field-group">
+        <label for="saveNotesInput">Your Notes / Caption (optional)</label>
+        <textarea id="saveNotesInput" rows="3" placeholder="Optional personal notes, or paste a caption if Instagram blocks automated fetch…"></textarea>
+      </div>
+
+      <div class="field-group">
+        <label for="saveCategorySelect">Folder (auto-detected if left on Auto)</label>
+        <select id="saveCategorySelect">
+          <option value="auto">Auto-detect folder</option>
+        </select>
+      </div>
+
+      <div class="status-banner" id="saveStatusBanner" hidden></div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" data-close-dialog="saveDialog">Cancel</button>
+        <button type="submit" class="btn btn-coral" id="saveSubmitBtn">Extract &amp; Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Clip Detail Dialog -->
+  <dialog id="detailDialog" class="sheet-dialog sheet-large" closedby="any" aria-labelledby="detailTitle">
+    <div class="dialog-header">
+      <span class="platform-pill" id="detailPlatformBadge">WEB</span>
+      <div class="dialog-header-actions">
+        <a id="detailOriginalLink" class="btn btn-small btn-secondary" href="#" target="_blank" rel="noopener noreferrer">Open Link &nearr;</a>
+        <button type="button" class="icon-btn" data-close-dialog="detailDialog" aria-label="Close clip details">&times;</button>
+      </div>
+    </div>
+    <div class="dialog-body detail-scroll" id="detailBody">
+      <div class="detail-hero" id="detailHeroWrap" hidden>
+        <img id="detailThumbImg" alt="" loading="lazy">
+      </div>
+      <h1 id="detailTitle" class="detail-title"></h1>
+      <div class="detail-meta" id="detailMeta"></div>
+      <p class="detail-summary" id="detailSummary"></p>
+
+      <section class="detail-section">
+        <div class="section-row">
+          <h2>Actionable Checklist</h2>
+          <span class="count-pill" id="detailChecklistCount">0 steps</span>
+        </div>
+        <ul class="checklist" id="detailChecklist"></ul>
+        <form id="addStepForm" class="inline-add-form">
+          <label for="newStepInput" class="visually-hidden">Add checklist step</label>
+          <input id="newStepInput" type="text" placeholder="Add a note or checklist step…">
+          <button type="submit" class="btn btn-small btn-secondary">Add</button>
+        </form>
+      </section>
+
+      <section class="detail-section" id="detailLinksSection" hidden>
+        <h2>Mentioned Links &amp; Tools</h2>
+        <div class="links-list" id="detailLinksList"></div>
+      </section>
+
+      <details class="raw-details" id="detailRawSection">
+        <summary>Saved Caption &amp; Transcript</summary>
+        <pre id="detailRawText" class="raw-pre"></pre>
+      </details>
+
+      <div class="detail-footer-actions">
+        <button type="button" class="btn btn-secondary" id="btnAskAboutClip">&#10022; Ask AI About This</button>
+        <button type="button" class="btn btn-secondary" id="btnRescanClip">Rescan</button>
+        <button type="button" class="btn btn-danger-outline" id="btnDeleteClip">Delete</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Ask AI Chat Dialog -->
+  <dialog id="chatDialog" class="sheet-dialog sheet-large" closedby="any" aria-labelledby="chatDialogTitle">
+    <div class="dialog-header">
+      <div>
+        <h1 id="chatDialogTitle">ClipList AI</h1>
+        <p class="chat-context-sub" id="chatContextSub">Searching all saved clips</p>
+      </div>
+      <div class="dialog-header-actions">
+        <button type="button" class="btn btn-small btn-secondary" id="btnClearChat">Clear</button>
+        <button type="button" class="icon-btn" data-close-dialog="chatDialog" aria-label="Close AI chat">&times;</button>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+
+    <div class="chat-prompts" id="chatPromptSuggestions">
+      <button type="button" class="prompt-chip" data-prompt="Summarize everything I saved recently">Summarize recent saves</button>
+      <button type="button" class="prompt-chip" data-prompt="List all tools and links mentioned across my clips">List all tools &amp; links</button>
+      <button type="button" class="prompt-chip" data-prompt="What unfinished checklist steps do I have left?">Unfinished steps</button>
+    </div>
+
+    <form id="chatForm" class="chat-compose">
+      <label for="chatInput" class="visually-hidden">Ask a question across your saved library</label>
+      <textarea id="chatInput" rows="1" placeholder="Ask across all your saved Reels &amp; Shorts…"></textarea>
+      <button type="submit" class="btn btn-coral chat-send-btn" id="chatSendBtn" aria-label="Send message">Send</button>
+    </form>
+  </dialog>
+
+  <!-- Settings & iPhone Setup Dialog -->
+  <dialog id="settingsDialog" class="sheet-dialog sheet-large" closedby="any" aria-labelledby="settingsTitle">
+    <div class="dialog-header">
+      <h1 id="settingsTitle">Settings &amp; iPhone Setup</h1>
+      <button type="button" class="icon-btn" data-close-dialog="settingsDialog" aria-label="Close settings">&times;</button>
+    </div>
+    <div class="dialog-body detail-scroll">
+      <section class="settings-card">
+        <h2>Appearance</h2>
+        <p class="settings-desc">Choose light mode, dark mode, or follow your iPhone system setting.</p>
+        <div class="segmented" role="radiogroup" aria-label="Theme preference" id="themeSegmented">
+          <button type="button" class="seg-btn" data-theme="system">System</button>
+          <button type="button" class="seg-btn" data-theme="light">Light</button>
+          <button type="button" class="seg-btn" data-theme="dark">Dark</button>
+        </div>
+      </section>
+
+      <section class="settings-card">
+        <h2>Extraction &amp; AI Engine</h2>
+        <p class="settings-desc">Works immediately via Cloudflare Web Extract. Optionally add a free Gemini API key or your own ClipList Cloud Server for deeper AI synthesis.</p>
+        <div class="field-group">
+          <label for="engineModeSelect">Default Engine</label>
+          <select id="engineModeSelect">
+            <option value="cloudflare">Cloudflare Web Extract (Zero Setup)</option>
+            <option value="gemini">Cloudflare + Gemini Flash (Personal Key)</option>
+            <option value="server">ClipList Cloud Server (HTTPS / Render)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="geminiKeyInput">Optional Gemini API Key (stored only in this browser)</label>
+          <input id="geminiKeyInput" type="password" placeholder="AIza…" autocomplete="off">
+          <p class="field-hint">Used directly from your browser with Google AI Studio to summarize every saved clip and power full-library Q&amp;A.</p>
+        </div>
+      </section>
+
+      <section class="settings-card">
+        <h2>ClipList Cloud Server Sync (Optional)</h2>
+        <p class="settings-desc">Connect your deployed Render server (<code class="inline-code">https://…</code>) to sync clips between Android, iPhone, and Desktop. Note: iOS Safari blocks plain <code class="inline-code">http://</code> LAN servers from HTTPS sites.</p>
+        <div class="field-group">
+          <label for="serverUrlInput">Cloud Server URL (HTTPS)</label>
+          <input id="serverUrlInput" type="url" inputmode="url" placeholder="https://your-cliplist-server.onrender.com" autocomplete="off">
+        </div>
+        <div class="field-group">
+          <label for="serverTokenInput">API Token (X-API-Key)</label>
+          <input id="serverTokenInput" type="password" placeholder="Optional API token" autocomplete="off">
+        </div>
+        <div class="settings-row-actions">
+          <button type="button" class="btn btn-small btn-secondary" id="btnTestServer">Test Connection</button>
+          <button type="button" class="btn btn-small btn-coral" id="btnSyncServerNow">Sync Library</button>
+        </div>
+        <p class="field-hint" id="serverTestStatus"></p>
+      </section>
+
+      <section class="settings-card" id="iosShortcutGuide">
+        <h2>Use from iPhone Share Sheet (Apple Shortcut)</h2>
+        <p class="settings-desc">Save Instagram Reels or YouTube Shorts in 2 taps directly from any iPhone app:</p>
+        <ol class="guide-steps">
+          <li>Open <strong>Safari</strong> on iPhone, tap <strong>Share</strong> &rarr; <strong>Add to Home Screen</strong> to install ClipList like a native app.</li>
+          <li>In Apple&rsquo;s <strong>Shortcuts</strong> app, tap <strong>+</strong> &rarr; enable <strong>Show in Share Sheet</strong> (Accept URLs).</li>
+          <li>Add action <strong>URL Encode</strong> (Shortcut Input), then <strong>Open URLs</strong> pointing to:<br>
+            <code class="share-url-code" id="shareTargetPreview">https://cliplist.muhammedshazin1234.workers.dev/app/?share=[URL Encoded Text]</code>
+          </li>
+        </ol>
+        <button type="button" class="btn btn-small btn-secondary" id="btnCopyShareBase">Copy Share Base URL</button>
+      </section>
+
+      <section class="settings-card">
+        <h2>Data &amp; Backup</h2>
+        <div class="settings-row-actions">
+          <button type="button" class="btn btn-small btn-secondary" id="btnExportJson">Export JSON</button>
+          <button type="button" class="btn btn-small btn-secondary" id="btnImportJson">Import JSON</button>
+          <input type="file" id="importFileInput" accept="application/json" hidden>
+          <button type="button" class="btn btn-small btn-danger-outline" id="btnResetLibrary">Reset Library</button>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/app/vault.js?v=4"></script>
+  <script src="/app/ai.js?v=4"></script>
+  <script src="/app/views.js?v=4"></script>
+  <script src="/app/app.js?v=4"></script>
+</body>
+</html>
